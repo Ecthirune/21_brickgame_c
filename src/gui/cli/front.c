@@ -134,6 +134,7 @@ void startWindows() {
   cbreak();
   start_color();
   nodelay(stdscr, TRUE);
+  keypad(stdscr, TRUE);
   curs_set(0);
   init_pair(1, COLOR_BLACK, COLOR_RED);
   init_pair(2, COLOR_BLACK, COLOR_GREEN);

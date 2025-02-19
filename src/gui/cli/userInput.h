@@ -23,6 +23,7 @@
  */
 UserAction_t getButton(int user_input) {
   UserAction_t rc = NO_INPUT;
+
   if (user_input == 87 || user_input == 119)  // w
     rc = Up;
   else if (user_input == 83 || user_input == 115)  // s
