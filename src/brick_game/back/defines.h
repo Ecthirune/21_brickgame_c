@@ -7,7 +7,9 @@
  */
 
 //! Макрос определения высоты поля
-#define BACKEND_FIELD_HEIGHT 24
+#define BACKEND_FIELD_HEIGHT 23
+//! Макрос определяющий разницу высоты игрового поля от отображаемого
+#define BACKEND_FIELD_SHIFT 3
 //! Макрос определения ширины поля
 #define BACKEND_FIELD_WIDTH 10
 //! Макрос определения статуса открытия файла (успех)

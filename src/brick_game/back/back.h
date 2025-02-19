@@ -271,6 +271,14 @@ void rotateFigure(Figure_t* figure, int rotateNum);
  */
 void stickFigure(GameInfo_t* gameInfo, Figure_t* figure);
 
+/*!
+ * @brief Сбрасывает фигуру на дно стакана
+
+ * @param[in] data Указатель на структуру данных, содержащую информацию
+ * о текущем состоянии игры и игрового поля.
+ */
+void dropFigure(GameStruct_t* data);
+
 /**
  * @brief Спавн (появление) текущей фигуры на игровом поле.
  *

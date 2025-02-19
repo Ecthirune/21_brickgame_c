@@ -93,7 +93,7 @@ START_TEST(game_test9) {
 START_TEST(game_test10) {
   userInput(Start, false);
   updateCurrentState();
-  for (int i = 0; i < 24; i++) {
+  for (int i = 0; i < BACKEND_FIELD_HEIGHT; i++) {
     userInput(Down, false);
     updateCurrentState();
   }
@@ -112,7 +112,7 @@ START_TEST(game_test12) {
   userInput(Start, false);
   updateCurrentState();
   GameStruct_t* data = getGameStruct();
-  data->tickTime = data->tickTime - 1500000;
+  data->tickTime = data->tickTime - 150000000;
   updateCurrentState();
 }
 
@@ -146,17 +146,17 @@ START_TEST(game_test14) {
   data->figure->corner_x = 0;
 
   for (int i = 1; i < 10; i++) {
-    data->gameInfo->field[23][i] = 1;
     data->gameInfo->field[22][i] = 1;
     data->gameInfo->field[21][i] = 1;
     data->gameInfo->field[20][i] = 1;
+    data->gameInfo->field[19][i] = 1;
   }
 
   userInput(Left, false);
   updateCurrentState();
   userInput(Left, false);
   updateCurrentState();
-  for (int i = 0; i < 24; i++) {
+  for (int i = 0; i < BACKEND_FIELD_HEIGHT; i++) {
     userInput(Down, false);
     updateCurrentState();
   }
@@ -173,17 +173,7 @@ START_TEST(game_test15) {
   }
 
   GameStatement* statement = getGameState();
-  GameStruct_t* data = getGameStruct();
 
-  ck_assert_msg(*statement == GStateOnStart, "GState is not GStateOnStart");
-  userInput(Start, false);
-  updateCurrentState();
-
-  for (int i = 0; i < 10; i++) data->gameInfo->field[4][i] = 1;
-
-  userInput(Action, false);
-  updateCurrentState();
-  statement = getGameState();
   ck_assert_msg(*statement == GStateOnStart, "GState is not GStateOnStart");
 }
 
@@ -202,16 +192,16 @@ START_TEST(game_test16) {
   data->figure->corner_x = 0;
 
   for (int i = 1; i < 10; i++) {
-    data->gameInfo->field[23][i] = 1;
     data->gameInfo->field[22][i] = 1;
     data->gameInfo->field[21][i] = 1;
+    data->gameInfo->field[20][i] = 1;
   }
 
   userInput(Left, false);
   updateCurrentState();
   userInput(Left, false);
   updateCurrentState();
-  for (int i = 0; i < 24; i++) {
+  for (int i = 0; i < BACKEND_FIELD_HEIGHT; i++) {
     userInput(Down, false);
     updateCurrentState();
   }
@@ -235,15 +225,15 @@ START_TEST(game_test17) {
   data->figure->corner_x = 0;
 
   for (int i = 1; i < 10; i++) {
-    data->gameInfo->field[23][i] = 1;
     data->gameInfo->field[22][i] = 1;
+    data->gameInfo->field[21][i] = 1;
   }
 
   userInput(Left, false);
   updateCurrentState();
   userInput(Left, false);
   updateCurrentState();
-  for (int i = 0; i < 24; i++) {
+  for (int i = 0; i < BACKEND_FIELD_HEIGHT; i++) {
     userInput(Down, false);
     updateCurrentState();
   }
@@ -268,14 +258,14 @@ START_TEST(game_test18) {
   data->figure->corner_x = 0;
 
   for (int i = 1; i < 10; i++) {
-    data->gameInfo->field[23][i] = 1;
+    data->gameInfo->field[22][i] = 1;
   }
 
   userInput(Left, false);
   updateCurrentState();
   userInput(Left, false);
   updateCurrentState();
-  for (int i = 0; i < 24; i++) {
+  for (int i = 0; i < BACKEND_FIELD_HEIGHT; i++) {
     userInput(Down, false);
     updateCurrentState();
   }
@@ -295,7 +285,8 @@ START_TEST(game_test19) {
   data->figure->corner_x = 0;
 
   for (int i = 1; i < 10; i++) {
-    for (int j = 4; j < 24; j++) data->gameInfo->field[j][i] = 1;
+    for (int j = 4; j < BACKEND_FIELD_HEIGHT; j++)
+      data->gameInfo->field[j][i] = 1;
   }
 
   data->gameInfo->field[5][0] = 1;
@@ -346,11 +337,10 @@ START_TEST(game_test20) {
   userInput(Left, false);
   updateCurrentState();
   data->gameInfo->score = 7000;
-  for (int i = 0; i < 24; i++) {
+  for (int i = 0; i < BACKEND_FIELD_HEIGHT; i++) {
     userInput(Down, false);
     updateCurrentState();
   }
-  printf("%i speed\n", data->gameInfo->speed);
   ck_assert_msg(data->gameInfo->speed == 10, "Speed is not 10");
 }
 

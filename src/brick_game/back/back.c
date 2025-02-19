@@ -211,7 +211,7 @@ int collideCheck(GameInfo_t* gameInfo, Figure_t* figure, int y, int x) {
 int lineGameOverCheck(GameInfo_t* gameInfo) {
   int code = 0;
   for (int i = 0; i < 10; i++) {
-    if (gameInfo->field[4][i]) {
+    if (gameInfo->field[BACKEND_FIELD_SHIFT][i]) {
       code = COLLIDE_TOP_LINE_COLLISION;
     }
   }
@@ -220,7 +220,7 @@ int lineGameOverCheck(GameInfo_t* gameInfo) {
 
 void calculateLines(GameInfo_t* gameInfo) {
   int lineCounter = 0;
-  for (int i = 4; i < BACKEND_FIELD_HEIGHT; i++) {
+  for (int i = BACKEND_FIELD_SHIFT; i < BACKEND_FIELD_HEIGHT; i++) {
     int isFilled = 1;
     for (int j = 0; j < 10; j++) {
       if (!gameInfo->field[i][j]) isFilled = 0;
@@ -270,6 +270,24 @@ void stickFigure(GameInfo_t* gameInfo, Figure_t* figure) {
     }
   }
   calculateLines(gameInfo);
+}
+
+void dropFigure(GameStruct_t* data) {
+  int code = 5;
+  do {
+    code = collideCheck(data->gameInfo, data->figure, 1, 0);
+    if (code == COLLIDE_CAN_MOVE) moveFigure(data->figure, Down);
+  } while (code == COLLIDE_CAN_MOVE);
+  stickFigure(data->gameInfo, data->figure);
+  code = lineGameOverCheck(data->gameInfo);
+  if (code != COLLIDE_TOP_LINE_COLLISION) {
+    spawnFigure(data->gameInfo, data->figure);
+    spawnNext(data->gameInfo, data->figure);
+    code = collideCheck(data->gameInfo, data->figure, 0, 0);
+  }
+  if (code == COLLIDE_FIGURE_COLLISION || code == COLLIDE_TOP_LINE_COLLISION) {
+    *data->gameState = GStateGameOver;
+  }
 }
 
 void rotateFigure(Figure_t* figure, int rotateNum) {

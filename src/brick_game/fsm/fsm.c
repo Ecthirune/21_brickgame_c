@@ -106,14 +106,15 @@ GameInfo_t updateCurrentState() {
     out.speed = data->gameInfo->speed;
     out.high_score = data->gameInfo->high_score;
 
-    for (int i = 0; i < BACKEND_FIELD_HEIGHT - 4; i++)
+    for (int i = 0; i < BACKEND_FIELD_HEIGHT - BACKEND_FIELD_SHIFT; i++)
       for (int j = 0; j < BACKEND_FIELD_WIDTH; j++)
-        out.field[i][j] = data->gameInfo->field[i + 4][j];
+        out.field[i][j] = data->gameInfo->field[i + BACKEND_FIELD_SHIFT][j];
 
     for (int i = 0; i < 4; i++) {
       for (int j = 0; j < 4; j++) {
-        if (data->figure->figureBlock[i][j] && data->figure->corner_y + i >= 4)
-          out.field[data->figure->corner_y - 4 + i]
+        if (data->figure->figureBlock[i][j] &&
+            data->figure->corner_y + i >= BACKEND_FIELD_SHIFT)
+          out.field[data->figure->corner_y - BACKEND_FIELD_SHIFT + i]
                    [data->figure->corner_x + j] =
               data->figure->figureBlock[i][j];
         out.next[i][j] = data->gameInfo->next[i][j];
@@ -123,7 +124,7 @@ GameInfo_t updateCurrentState() {
     out.pause = PAUSE_BACKEND_ALLOCATION_FAILED;
   }
   if (out.pause == PAUSE_ON_EXITGAME) {
-    freeField(data->gameInfo->field, 24);
+    freeField(data->gameInfo->field, BACKEND_FIELD_HEIGHT);
     freeField(data->gameInfo->next, 4);
     freeField(data->figure->figureBlock, 4);
   }
@@ -133,24 +134,6 @@ GameInfo_t updateCurrentState() {
 void handleAction(UserAction_t action) {
   GameStruct_t* data = getGameStruct();
   data->action = action;
-}
-
-void dropFigure(GameStruct_t* data) {
-  int code = 5;
-  do {
-    code = collideCheck(data->gameInfo, data->figure, 1, 0);
-    if (code == COLLIDE_CAN_MOVE) moveFigure(data->figure, Down);
-  } while (code == COLLIDE_CAN_MOVE);
-  stickFigure(data->gameInfo, data->figure);
-  code = lineGameOverCheck(data->gameInfo);
-  if (code != COLLIDE_TOP_LINE_COLLISION) {
-    spawnFigure(data->gameInfo, data->figure);
-    spawnNext(data->gameInfo, data->figure);
-    code = collideCheck(data->gameInfo, data->figure, 0, 0);
-  }
-  if (code == COLLIDE_FIGURE_COLLISION || code == COLLIDE_TOP_LINE_COLLISION) {
-    *data->gameState = GStateGameOver;
-  }
 }
 
 void onPlayingState(GameStruct_t* data) {
@@ -182,11 +165,10 @@ void onPlayingState(GameStruct_t* data) {
         break;
       case Left:
       case Right:
-      case Down:
-      case Up:
+      case Action:
         collideAndMove(data, data->action);
         break;
-      case Action:
+      case Down:
         dropFigure(data);
       default:
         break;
@@ -220,7 +202,7 @@ void collideAndMove(GameStruct_t* data, int direction) {
       code = collideCheck(data->gameInfo, data->figure, 1, 0);
       if (code == COLLIDE_CAN_MOVE) moveFigure(data->figure, Down);
       break;
-    case Up:
+    case Action:
       rotateFigure(data->figure, 1);
       int rotateCode = collideCheck(data->gameInfo, data->figure, 0, 0);
       if (rotateCode != COLLIDE_CAN_MOVE) rotateFigure(data->figure, -1);
