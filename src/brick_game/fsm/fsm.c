@@ -55,7 +55,7 @@ void onStartState(GameStruct_t* data) {
 
 void onPauseState(GameStruct_t* data) {
   switch (data->action) {
-    case Action:
+    case Pause:
       data->gameInfo->pause = PAUSE_OFF;
       data->tickTime = clock() + data->pausedTime;
       *data->gameState = GStatePlaying;
@@ -135,6 +135,27 @@ void handleAction(UserAction_t action) {
   data->action = action;
 }
 
+void dropFigure(GameStruct_t* data){
+  int code = 5;
+  do {
+  code = collideCheck(data->gameInfo, data->figure, 1, 0);
+  if (code == COLLIDE_CAN_MOVE) moveFigure(data->figure, Down);
+  } while (code == COLLIDE_CAN_MOVE);
+  stickFigure(data->gameInfo, data->figure);
+    code = lineGameOverCheck(data->gameInfo);
+    if (code != COLLIDE_TOP_LINE_COLLISION) {
+      spawnFigure(data->gameInfo, data->figure);
+      spawnNext(data->gameInfo, data->figure);
+      code = collideCheck(data->gameInfo, data->figure, 0, 0);
+    }
+    if (code == COLLIDE_FIGURE_COLLISION ||
+        code == COLLIDE_TOP_LINE_COLLISION) {
+      *data->gameState = GStateGameOver;
+    }
+  
+}
+
+
 void onPlayingState(GameStruct_t* data) {
   clock_t currTime = clock();
   double currSpeed = 0;
@@ -157,7 +178,7 @@ void onPlayingState(GameStruct_t* data) {
   }
 
   if (*data->gameState == GStatePlaying) switch (data->action) {
-      case Terminate:
+      case Pause:
         data->pausedTime = clock() - data->tickTime;
         *data->gameState = GStatePause;
         data->gameInfo->pause = PAUSE_ON_USER;
@@ -165,9 +186,11 @@ void onPlayingState(GameStruct_t* data) {
       case Left:
       case Right:
       case Down:
-      case Action:
+      case Up:
         collideAndMove(data, data->action);
         break;
+      case Action:
+        dropFigure(data);
       default:
         break;
     }
@@ -200,7 +223,7 @@ void collideAndMove(GameStruct_t* data, int direction) {
       code = collideCheck(data->gameInfo, data->figure, 1, 0);
       if (code == COLLIDE_CAN_MOVE) moveFigure(data->figure, Down);
       break;
-    case Action:
+    case Up:
       rotateFigure(data->figure, 1);
       int rotateCode = collideCheck(data->gameInfo, data->figure, 0, 0);
       if (rotateCode != COLLIDE_CAN_MOVE) rotateFigure(data->figure, -1);

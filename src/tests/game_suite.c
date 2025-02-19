@@ -27,7 +27,7 @@ START_TEST(game_test2) {
   updateCurrentState();
   userInput(Left, false);
   updateCurrentState();
-  userInput(Terminate, false);
+  userInput(Pause, false);
   updateCurrentState();
   statement = getGameState();
   ck_assert_msg(*statement == GStatePause, "GState is not GStatePause");
@@ -40,7 +40,7 @@ START_TEST(game_test2) {
 START_TEST(game_test3) {
   userInput(Start, false);
   updateCurrentState();
-  userInput(Terminate, false);
+  userInput(Pause, false);
   updateCurrentState();
   userInput(Start, false);
   updateCurrentState();
@@ -49,9 +49,9 @@ START_TEST(game_test3) {
 START_TEST(game_test4) {
   userInput(Start, false);
   updateCurrentState();
-  userInput(Terminate, false);
+  userInput(Pause, false);
   updateCurrentState();
-  userInput(Action, false);
+  userInput(Pause, false);
   updateCurrentState();
 }
 
@@ -119,13 +119,15 @@ START_TEST(game_test12) {
 START_TEST(game_test13) {
   userInput(Start, false);
   updateCurrentState();
-  userInput(Action, false);
+  userInput(Up, false);
   updateCurrentState();
-  userInput(Action, false);
+  userInput(Up, false);
   updateCurrentState();
-  userInput(Action, false);
+  userInput(Up, false);
   updateCurrentState();
-  userInput(Action, false);
+  userInput(Up, false);
+  updateCurrentState();
+  userInput(Up, false);
   updateCurrentState();
 }
 
@@ -169,7 +171,20 @@ START_TEST(game_test15) {
     userInput(Down, false);
     updateCurrentState();
   }
+ 
   GameStatement* statement = getGameState();
+  GameStruct_t* data = getGameStruct();
+
+  ck_assert_msg(*statement == GStateOnStart, "GState is not GStateOnStart");
+  userInput(Start, false);
+  updateCurrentState();
+
+  for (int i = 0; i< 10; i++)
+  data->gameInfo->field[4][i] = 1;
+
+  userInput(Action, false);
+  updateCurrentState();
+  statement = getGameState();
   ck_assert_msg(*statement == GStateOnStart, "GState is not GStateOnStart");
 }
 
@@ -340,6 +355,26 @@ START_TEST(game_test20) {
   ck_assert_msg(data->gameInfo->speed == 10, "Speed is not 10");
 }
 
+START_TEST(game_test21) {
+  userInput(Start, false);
+  updateCurrentState();
+  for (int i = 0; i < 30; i++)
+  {
+    userInput(Action, false);
+    updateCurrentState();
+  }
+}
+
+START_TEST(game_test22) {
+  userInput(Start, false);
+  updateCurrentState();
+  for (int i = 0; i < 300; i++)
+  {
+    userInput(Down, false);
+    updateCurrentState();
+  }
+}
+
 Suite* game_suite(void) {
   Suite* s;
   TCase* tc_core;
@@ -367,6 +402,8 @@ Suite* game_suite(void) {
   tcase_add_test(tc_core, game_test18);
   tcase_add_test(tc_core, game_test19);
   tcase_add_test(tc_core, game_test20);
+  tcase_add_test(tc_core, game_test21);
+  tcase_add_test(tc_core, game_test22);
   suite_add_tcase(s, tc_core);
 
   return s;
