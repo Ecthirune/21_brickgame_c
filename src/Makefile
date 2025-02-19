@@ -39,14 +39,12 @@ OS := $(shell uname -s)
 ifeq ($(OS), Linux)
     ifneq (,$(findstring Microsoft,$(shell uname -r)))
         OPEN := explorer.exe
-        HTML_PATH := /mnt/e/projects/21school-main/C7_BrickGame_v1.0-1/src/Documentation/html/index.html
     else
         OPEN := xdg-open
-        HTML_PATH := /projects/21school-main/C7_BrickGame_v1.0-1/src/Documentation/html/index.html
+        
     endif
 else ifeq ($(OS), Darwin)
     OPEN := open
-    HTML_PATH := ~/projects/21school-main/C7_BrickGame_v1.0-1/src/Documentation/html/index.html
 endif
 
 # Флаги для тестов
