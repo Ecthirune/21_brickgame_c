@@ -171,7 +171,7 @@ START_TEST(game_test15) {
     userInput(Down, false);
     updateCurrentState();
   }
- 
+
   GameStatement* statement = getGameState();
   GameStruct_t* data = getGameStruct();
 
@@ -179,8 +179,7 @@ START_TEST(game_test15) {
   userInput(Start, false);
   updateCurrentState();
 
-  for (int i = 0; i< 10; i++)
-  data->gameInfo->field[4][i] = 1;
+  for (int i = 0; i < 10; i++) data->gameInfo->field[4][i] = 1;
 
   userInput(Action, false);
   updateCurrentState();
@@ -358,8 +357,7 @@ START_TEST(game_test20) {
 START_TEST(game_test21) {
   userInput(Start, false);
   updateCurrentState();
-  for (int i = 0; i < 30; i++)
-  {
+  for (int i = 0; i < 30; i++) {
     userInput(Action, false);
     updateCurrentState();
   }
@@ -368,8 +366,7 @@ START_TEST(game_test21) {
 START_TEST(game_test22) {
   userInput(Start, false);
   updateCurrentState();
-  for (int i = 0; i < 300; i++)
-  {
+  for (int i = 0; i < 300; i++) {
     userInput(Down, false);
     updateCurrentState();
   }

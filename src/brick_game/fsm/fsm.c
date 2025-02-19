@@ -135,26 +135,23 @@ void handleAction(UserAction_t action) {
   data->action = action;
 }
 
-void dropFigure(GameStruct_t* data){
+void dropFigure(GameStruct_t* data) {
   int code = 5;
   do {
-  code = collideCheck(data->gameInfo, data->figure, 1, 0);
-  if (code == COLLIDE_CAN_MOVE) moveFigure(data->figure, Down);
+    code = collideCheck(data->gameInfo, data->figure, 1, 0);
+    if (code == COLLIDE_CAN_MOVE) moveFigure(data->figure, Down);
   } while (code == COLLIDE_CAN_MOVE);
   stickFigure(data->gameInfo, data->figure);
-    code = lineGameOverCheck(data->gameInfo);
-    if (code != COLLIDE_TOP_LINE_COLLISION) {
-      spawnFigure(data->gameInfo, data->figure);
-      spawnNext(data->gameInfo, data->figure);
-      code = collideCheck(data->gameInfo, data->figure, 0, 0);
-    }
-    if (code == COLLIDE_FIGURE_COLLISION ||
-        code == COLLIDE_TOP_LINE_COLLISION) {
-      *data->gameState = GStateGameOver;
-    }
-  
+  code = lineGameOverCheck(data->gameInfo);
+  if (code != COLLIDE_TOP_LINE_COLLISION) {
+    spawnFigure(data->gameInfo, data->figure);
+    spawnNext(data->gameInfo, data->figure);
+    code = collideCheck(data->gameInfo, data->figure, 0, 0);
+  }
+  if (code == COLLIDE_FIGURE_COLLISION || code == COLLIDE_TOP_LINE_COLLISION) {
+    *data->gameState = GStateGameOver;
+  }
 }
-
 
 void onPlayingState(GameStruct_t* data) {
   clock_t currTime = clock();
