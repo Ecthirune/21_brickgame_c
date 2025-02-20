@@ -187,40 +187,21 @@ void onExitState(GameStruct_t* data) {
   *data->gameState = GStateExit;
 }
 
-void collideAndMove(GameStruct_t* data, int direction) {
-  int code = 5;
-  switch (direction) {
-    case Left:
-      code = collideCheck(data->gameInfo, data->figure, 0, -1);
-      if (code == COLLIDE_CAN_MOVE) moveFigure(data->figure, Left);
-      break;
-    case Right:
-      code = collideCheck(data->gameInfo, data->figure, 0, 1);
-      if (code == COLLIDE_CAN_MOVE) moveFigure(data->figure, Right);
-      break;
-    case Down:
-      code = collideCheck(data->gameInfo, data->figure, 1, 0);
-      if (code == COLLIDE_CAN_MOVE) moveFigure(data->figure, Down);
-      break;
-    case Action:
-      rotateFigure(data->figure, 1);
-      int rotateCode = collideCheck(data->gameInfo, data->figure, 0, 0);
-      if (rotateCode != COLLIDE_CAN_MOVE) rotateFigure(data->figure, -1);
-      break;
-    default:
-      break;
-  }
+void collideAndMove(GameStruct_t* data, const int direction) {
+  int code = collideOnAction(data->gameInfo, data->figure, direction);
+
   if (code == COLLIDE_STICK_FIGURE) {
-    stickFigure(data->gameInfo, data->figure);
-    code = lineGameOverCheck(data->gameInfo);
-    if (code != COLLIDE_TOP_LINE_COLLISION) {
-      spawnFigure(data->gameInfo, data->figure);
-      spawnNext(data->gameInfo, data->figure);
-      code = collideCheck(data->gameInfo, data->figure, 0, 0);
-    }
-    if (code == COLLIDE_FIGURE_COLLISION ||
-        code == COLLIDE_TOP_LINE_COLLISION) {
-      *data->gameState = GStateGameOver;
-    }
+      stickFigure(data->gameInfo, data->figure);
+      code = lineGameOverCheck(data->gameInfo);
+
+      if (code != COLLIDE_TOP_LINE_COLLISION) {
+          spawnFigure(data->gameInfo, data->figure);
+          spawnNext(data->gameInfo, data->figure);
+          code = collideCheck(data->gameInfo, data->figure, 0, 0);
+      }
+
+      if (code == COLLIDE_FIGURE_COLLISION || code == COLLIDE_TOP_LINE_COLLISION) {
+          *data->gameState = GStateGameOver;
+      }
   }
 }

@@ -142,7 +142,7 @@ typedef struct {
  *         область памяти (двумерный массив) или NULL в случае
  *         ошибки при выделении памяти.
  */
-int** initField(int height, int width);
+int** initField(const int height, const int width);
 
 /**
  * @brief Освобождает выделенную память.
@@ -159,7 +159,7 @@ int** initField(int height, int width);
  * @param[in] height Высота массива, указывающая количество строк в
  *               двумерном массиве.
  */
-void freeField(int** field, int height);
+void freeField(int** field, const int height);
 
 /**
  * @brief Получает указатель на статическую структуру GameInfo_t.
@@ -213,7 +213,7 @@ Figure_t* getFigureInfo();
  * @param[in] action Действие пользователя типа UserAction_t, указывающее
  *               направление перемещения фигуры.
  */
-void moveFigure(Figure_t* figure, UserAction_t action);
+void moveFigure(Figure_t* figure, const UserAction_t action);
 
 /**
  * @brief Функция получает внутреннюю структуру данных и на основе сигнала
@@ -254,7 +254,7 @@ void newGame(GameInfo_t* gameInfo, Figure_t* figure, clock_t* tickTime);
  *               которую необходимо повернуть.
  * @param rotateNum Число указывающее номер будущего поворота.
  */
-void rotateFigure(Figure_t* figure, int rotateNum);
+void rotateFigure(Figure_t* figure, const int rotateNum);
 
 /*!
  * @brief Закрепляет фигуру на игровом поле.
@@ -339,7 +339,7 @@ void spawnNext(GameInfo_t* gameInfo, Figure_t* figure);
  * - COLLIDE_FIGURE_COLLISION: Фигура сталкивается с другой фигурой при
  * горизонтальном движении.
  */
-int collideCheck(GameInfo_t* gameInfo, Figure_t* figure, int y, int x);
+int collideCheck(GameInfo_t* gameInfo, Figure_t* figure, const int y, const int x);
 
 /**
  * @brief Рассчитывает и удаляет заполненные линии на игровом поле.
@@ -364,7 +364,7 @@ void calculateLines(GameInfo_t* gameInfo);
  *
  * @param[in] highScore максимальный счёт, который необходимо сохранить.
  */
-void saveHighScore(int highScore);
+void saveHighScore(const int highScore);
 
 /**
  * @brief Загружает максимальный счет из файла.
@@ -378,6 +378,26 @@ void saveHighScore(int highScore);
  */
 void loadHighScore(int* high_score);
 
+
+/**
+ * @brief Проверяет возможные столкновения фигуры с игровой областью.
+ *
+ * Эта функция проверяет, может ли персонаж (фигура) перемещаться в заданное
+ * положение на игровом поле. Она анализирует, можно ли переместить фигуру по
+ * заданным координатам (y, x), с учетом границ поля и уже занятых ячеек.
+ *
+ * @param[in] gameInfo Указатель на структуру GameInfo_t, содержащую информацию
+ * об игровом поле, включая текущие занятые ячейки.
+ * @param[in] figure Указатель на структуру Figure_t, представляющую текущую
+ * фигуру с конкретным поворотом.
+ * @param[in] direction Сигнал движения.
+
+ * @return Код коллизии:
+ * - COLLIDE_CAN_MOVE: Фигура может быть перемещена.
+ */
+int collideOnAction(GameInfo_t* gameInfo, Figure_t* figure, const int direction);
+
+
 /**
  * @brief Обрабатывает столкновение и перемещение фигуры.
  *
@@ -390,7 +410,7 @@ void loadHighScore(int* high_score);
  * @param[in] direction Направление, в котором будет выполнено
  * движение фигуры.
  */
-void collideAndMove(GameStruct_t* data, int direction);
+void collideAndMove(GameStruct_t* data, const int direction);
 
 /**
  * @brief Обрабатывает состояние игры "Играть".
