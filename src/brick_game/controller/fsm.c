@@ -11,6 +11,33 @@
  */
 
 /**
+ * @brief Конечный автомат, выполняющий вызов функций соответственно текущему
+ * состоянию игры
+ * @param[in] data Указатель на бэкенд структуру игровых данных
+ */
+void handleGameState(GameStruct_t* data);
+
+/**
+ * @brief Функция получает внутреннюю структуру данных и на основе сигнала
+ * пользователя выполняет обнуление данных и старт новой игры, или инициирует
+ * закрытие программы
+ * @param[in] data ссылка на внутреннюю структуру данных
+ */
+void onStartState(GameStruct_t* data);
+
+/**
+ * @brief Обрабатывает состояние "Пауза".
+ *
+ * Функция выполняет действия в зависимости от полученного
+ * действия пользователя: переход в состояние "Играющая",
+ * выход из игры или начало новой игры.
+ *
+ * @param[in] data Указатель на структуру данных, содержащую информацию
+ * о текущем состоянии игры и игрового поля.
+ */
+void onPauseState(GameStruct_t* data);
+
+/**
  * @brief Получает указатель на текущее состояние процесса.
  *
  * Эта функция возвращает статический указатель на переменную,
@@ -72,14 +99,7 @@ void onPauseState(GameStruct_t* data) {
   }
 }
 
-GameInfo_t updateCurrentState() {
-  GameStruct_t* data = getGameStruct();
-  static GameInfo_t out = {0};
-
-  data->gameInfo = getGameInfo();
-  data->figure = getFigureInfo();
-  data->gameState = getGameState();
-
+void handleGameState(GameStruct_t* data) {
   switch (*data->gameState) {
     case GStateOnStart:
       onStartState(data);
@@ -96,38 +116,15 @@ GameInfo_t updateCurrentState() {
     default:
       break;
   }
-  if (!out.field) {
-    out.field = initField(20, 10);
-    out.next = initField(4, 4);
-  }
-  if (out.field && out.next) {
-    out.score = data->gameInfo->score;
-    out.pause = data->gameInfo->pause;
-    out.speed = data->gameInfo->speed;
-    out.high_score = data->gameInfo->high_score;
+}
 
-    for (int i = 0; i < BACKEND_FIELD_HEIGHT - BACKEND_FIELD_SHIFT; i++)
-      for (int j = 0; j < BACKEND_FIELD_WIDTH; j++)
-        out.field[i][j] = data->gameInfo->field[i + BACKEND_FIELD_SHIFT][j];
-
-    for (int i = 0; i < 4; i++) {
-      for (int j = 0; j < 4; j++) {
-        if (data->figure->figureBlock[i][j] &&
-            data->figure->corner_y + i >= BACKEND_FIELD_SHIFT)
-          out.field[data->figure->corner_y - BACKEND_FIELD_SHIFT + i]
-                   [data->figure->corner_x + j] =
-              data->figure->figureBlock[i][j];
-        out.next[i][j] = data->gameInfo->next[i][j];
-      }
-    }
-  } else {
-    out.pause = PAUSE_BACKEND_ALLOCATION_FAILED;
-  }
-  if (out.pause == PAUSE_ON_EXITGAME) {
-    freeField(data->gameInfo->field, BACKEND_FIELD_HEIGHT);
-    freeField(data->gameInfo->next, 4);
-    freeField(data->figure->figureBlock, 4);
-  }
+GameInfo_t updateCurrentState() {
+  static GameInfo_t out = {0};
+  GameStruct_t* data = getGameStruct();
+  updateGameData(data);
+  handleGameState(data);
+  updateGameField(&out, data);
+  handleResourceCleanup(&out, data);
   return out;
 }
 
@@ -185,23 +182,4 @@ void onExitState(GameStruct_t* data) {
   saveHighScore(data->gameInfo->high_score);
   data->gameInfo->pause = PAUSE_ON_EXITGAME;
   *data->gameState = GStateExit;
-}
-
-void collideAndMove(GameStruct_t* data, const int direction) {
-  int code = collideOnAction(data->gameInfo, data->figure, direction);
-
-  if (code == COLLIDE_STICK_FIGURE) {
-    stickFigure(data->gameInfo, data->figure);
-    code = lineGameOverCheck(data->gameInfo);
-
-    if (code != COLLIDE_TOP_LINE_COLLISION) {
-      spawnFigure(data->gameInfo, data->figure);
-      spawnNext(data->gameInfo, data->figure);
-      code = collideCheck(data->gameInfo, data->figure, 0, 0);
-    }
-    if (code == COLLIDE_FIGURE_COLLISION ||
-        code == COLLIDE_TOP_LINE_COLLISION) {
-      *data->gameState = GStateGameOver;
-    }
-  }
 }

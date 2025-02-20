@@ -391,3 +391,82 @@ int collideOnAction(GameInfo_t* gameInfo, Figure_t* figure,
   }
   return code;
 }
+
+void collideAndMove(GameStruct_t* data, const int direction) {
+  int code = collideOnAction(data->gameInfo, data->figure, direction);
+
+  if (code == COLLIDE_STICK_FIGURE) {
+    stickFigure(data->gameInfo, data->figure);
+    code = lineGameOverCheck(data->gameInfo);
+
+    if (code != COLLIDE_TOP_LINE_COLLISION) {
+      spawnFigure(data->gameInfo, data->figure);
+      spawnNext(data->gameInfo, data->figure);
+      code = collideCheck(data->gameInfo, data->figure, 0, 0);
+    }
+    if (code == COLLIDE_FIGURE_COLLISION ||
+        code == COLLIDE_TOP_LINE_COLLISION) {
+      *data->gameState = GStateGameOver;
+    }
+  }
+}
+
+void updateGameData(GameStruct_t* data) {
+  data->gameInfo = getGameInfo();
+  data->figure = getFigureInfo();
+  data->gameState = getGameState();
+}
+
+void updateGameField(GameInfo_t* out, const GameStruct_t* data) {
+  if (!out->field) {
+    out->field = initField(20, 10);
+    out->next = initField(4, 4);
+  }
+
+  if (out->field && out->next) {
+    out->score = data->gameInfo->score;
+    out->pause = data->gameInfo->pause;
+    out->speed = data->gameInfo->speed;
+    out->high_score = data->gameInfo->high_score;
+
+    updateField(out->field, (const int**)data->gameInfo->field, data->figure);
+    updateNextField(out->next, data->gameInfo->next);
+  } else {
+    out->pause = PAUSE_BACKEND_ALLOCATION_FAILED;
+  }
+}
+
+void updateField(int** outField, const int** gameField,
+                 const Figure_t* figure) {
+  for (int i = 0; i < BACKEND_FIELD_HEIGHT - BACKEND_FIELD_SHIFT; i++) {
+    for (int j = 0; j < BACKEND_FIELD_WIDTH; j++) {
+      outField[i][j] = gameField[i + BACKEND_FIELD_SHIFT][j];
+    }
+  }
+
+  for (int i = 0; i < 4; i++) {
+    for (int j = 0; j < 4; j++) {
+      if (figure->figureBlock[i][j] &&
+          figure->corner_y + i >= BACKEND_FIELD_SHIFT) {
+        outField[figure->corner_y - BACKEND_FIELD_SHIFT + i]
+                [figure->corner_x + j] = figure->figureBlock[i][j];
+      }
+    }
+  }
+}
+
+void updateNextField(int** outNext, int** gameNext) {
+  for (int i = 0; i < 4; i++) {
+    for (int j = 0; j < 4; j++) {
+      outNext[i][j] = gameNext[i][j];
+    }
+  }
+}
+
+void handleResourceCleanup(GameInfo_t* out, GameStruct_t* data) {
+  if (out->pause == PAUSE_ON_EXITGAME) {
+    freeField(data->gameInfo->field, BACKEND_FIELD_HEIGHT);
+    freeField(data->gameInfo->next, 4);
+    freeField(data->figure->figureBlock, 4);
+  }
+}
