@@ -12,7 +12,8 @@ DIST_VERSION = 1.0
 BACK_SRC = brick_game/back/back.c \
            brick_game/controller/input.c \
            brick_game/controller/fsm.c
-FRONT_SRC = gui/cli/front.c
+FRONT_SRC = gui/cli/front.c \
+			gui/cli/userInput.c
 MAIN_SRC = brick_game/tetris.c
 DOXYFILE = Doxyfile
 

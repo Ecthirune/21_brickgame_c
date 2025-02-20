@@ -4,6 +4,7 @@
 #include <time.h>
 
 #include "../include/fsm_interface.h"
+#include "defines.h"
 
 /**
  * @file back.h
@@ -109,6 +110,7 @@ typedef struct {
   UserAction_t action;
 
 } GameStruct_t;
+
 
 /**
  * @brief Инициализирует область в памяти соответствующей длины и ширины.

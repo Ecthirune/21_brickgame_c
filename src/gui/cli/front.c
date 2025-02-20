@@ -329,7 +329,7 @@ int handleExitConditions(GameInfo_t* gameInfo,
 
 int drawChanges() {
   WindowsHolder_t* windowsHolder = getWindowsPtrs();
-  userInput(getButton(getch()), false);
+  userInput(getButton(getch(), false);
   GameInfo_t gameInfo = updateCurrentState();
 
   if (gameInfo.pause == PAUSE_OFF) {

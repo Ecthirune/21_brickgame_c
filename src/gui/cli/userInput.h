@@ -21,26 +21,7 @@
  *
  * @param[in] user_input не обработанный ввод пользователя
  */
-UserAction_t getButton(int user_input) {
-  UserAction_t rc = NO_INPUT;
-
-  if (user_input == 87 || user_input == 119)  // w
-    rc = Up;
-  else if (user_input == 83 || user_input == 115)  // s
-    rc = Down;
-  else if (user_input == 65 || user_input == 97)  // a
-    rc = Left;
-  else if (user_input == 68 || user_input == 100)  // d
-    rc = Right;
-  else if (user_input == 81 || user_input == 113)  // q
-    rc = Terminate;
-  else if (user_input == 69 || user_input == 101)  // e
-    rc = Start;
-  else if (user_input == 112 || user_input == 80)  // p
-    rc = Pause;
-  else if (user_input == 32)  // spacebar
-    rc = Action;
-  return rc;
-}
+void getButton(int user_input, UserAction_t* action, bool* hold);
+ 
 
 #endif  // USERINPUT_H

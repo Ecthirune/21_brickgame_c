@@ -434,12 +434,12 @@ void updateGameField(GameInfo_t* out, const GameStruct_t* data) {
 }
 
 void updateField(int** outField, const int** gameField,
-                 const Figure_t* figure) {
-  for (int i = 0; i < BACKEND_FIELD_HEIGHT - BACKEND_FIELD_SHIFT; i++) {
-    for (int j = 0; j < BACKEND_FIELD_WIDTH; j++) {
-      outField[i][j] = gameField[i + BACKEND_FIELD_SHIFT][j];
-    }
-  }
+  const Figure_t* figure) {
+for (int i = 0; i < BACKEND_FIELD_HEIGHT - BACKEND_FIELD_SHIFT; i++) {
+for (int j = 0; j < BACKEND_FIELD_WIDTH; j++) {
+outField[i][j] = gameField[i + BACKEND_FIELD_SHIFT][j];
+}
+}
 
   for (int i = 0; i < FIGURE_LENGTH; i++) {
     for (int j = 0; j < FIGURE_WIDTH; j++) {
