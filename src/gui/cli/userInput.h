@@ -21,7 +21,7 @@
  *
  * @param[in] user_input не обработанный ввод пользователя
  */
-void getButton(int user_input, UserAction_t* action, bool* hold);
+UserAction_t getButton(int user_input);
  
 
 #endif  // USERINPUT_H
