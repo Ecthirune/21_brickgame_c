@@ -10,8 +10,8 @@ DIST_VERSION = 1.0
 
 # Исходные файлы
 BACK_SRC = brick_game/back/back.c \
-           brick_game/fsm/input.c \
-           brick_game/fsm/fsm.c
+           brick_game/controller/input.c \
+           brick_game/controller/fsm.c
 FRONT_SRC = gui/cli/front.c
 MAIN_SRC = brick_game/tetris.c
 DOXYFILE = Doxyfile
@@ -95,7 +95,7 @@ uninstall:
 clean:
 	rm -f $(BACK_OBJ) $(FRONT_OBJ) $(MAIN_OBJ) $(LIBRARY_BACK) $(EXECUTABLE) $(BACK_OBJ_TEST)
 	rm -rf Documentation/* dist/* tests/*.gcda tests/*.gcno tests/*.o tests/*.out
-	rm -rf $(TEST_BUILD_DIR)/* report/* binaries/* *.gcov $(BACK_DIR)/back/*.gcov $(BACK_DIR)/back/*.gcno $(BACK_DIR)/fsm/*.gcno $(BACK_DIR)/fsm/*.gcov score.txt
+	rm -rf $(TEST_BUILD_DIR)/* report/* binaries/* *.gcov $(BACK_DIR)/back/*.gcov $(BACK_DIR)/back/*.gcno $(BACK_DIR)/controller/*.gcno $(BACK_DIR)/controller/*.gcov score.txt
 
 dvi:
 	@mkdir -p Documentation
@@ -142,7 +142,7 @@ gcov_report: $(BACK_OBJ_TEST) $(LIBRARY_BACK_TEST)
 	lcov -t "gcov_report" -o $(TEST_BUILD_DIR)/Coverage_Report.info -c -d $(TEST_BUILD_DIR)
 	genhtml -o report $(TEST_BUILD_DIR)/Coverage_Report.info
 	rm -rf $(TEST_BUILD_DIR)
-	rm -rf *.gcov $(BACK_DIR)/back/*.gcov $(BACK_DIR)/back/*.gcno $(BACK_DIR)/fsm/*.gcno $(BACK_DIR)/fsm/*.gcov score.txt
+	rm -rf *.gcov $(BACK_DIR)/back/*.gcov $(BACK_DIR)/back/*.gcno $(BACK_DIR)/controller/*.gcno $(BACK_DIR)/controller/*.gcov score.txt
 	@printf "\033[0;33m Opening report/index.html \e[m \n"
 	@if [ "$(OS)" = "Linux" ]; then \
 		if [ -n "$$(grep -i microsoft /proc/version)" ]; then \

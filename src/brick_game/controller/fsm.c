@@ -5,7 +5,7 @@
 #include "../back/defines.h"
 
 /**
- * @file update.c
+ * @file fsm.c
  * @brief Файл содержит FSM машину и функции привязанные к состояниям для
  * управления игрой
  */

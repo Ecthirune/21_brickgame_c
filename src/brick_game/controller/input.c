@@ -6,7 +6,8 @@
 #include "../include/fsm_interface.h"
 
 /**
- * @file fsm.c
+ * @file input.c
+ *
  * @brief Файл содержит функцию получения передачи ввода пользователя в бэкенд.
  */
 void userInput(UserAction_t action,
