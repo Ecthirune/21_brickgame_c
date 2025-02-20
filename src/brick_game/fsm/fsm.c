@@ -191,17 +191,17 @@ void collideAndMove(GameStruct_t* data, const int direction) {
   int code = collideOnAction(data->gameInfo, data->figure, direction);
 
   if (code == COLLIDE_STICK_FIGURE) {
-      stickFigure(data->gameInfo, data->figure);
-      code = lineGameOverCheck(data->gameInfo);
+    stickFigure(data->gameInfo, data->figure);
+    code = lineGameOverCheck(data->gameInfo);
 
-      if (code != COLLIDE_TOP_LINE_COLLISION) {
-          spawnFigure(data->gameInfo, data->figure);
-          spawnNext(data->gameInfo, data->figure);
-          code = collideCheck(data->gameInfo, data->figure, 0, 0);
-      }
-
-      if (code == COLLIDE_FIGURE_COLLISION || code == COLLIDE_TOP_LINE_COLLISION) {
-          *data->gameState = GStateGameOver;
-      }
+    if (code != COLLIDE_TOP_LINE_COLLISION) {
+      spawnFigure(data->gameInfo, data->figure);
+      spawnNext(data->gameInfo, data->figure);
+      code = collideCheck(data->gameInfo, data->figure, 0, 0);
+    }
+    if (code == COLLIDE_FIGURE_COLLISION ||
+        code == COLLIDE_TOP_LINE_COLLISION) {
+      *data->gameState = GStateGameOver;
+    }
   }
 }

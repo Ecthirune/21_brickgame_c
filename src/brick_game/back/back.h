@@ -339,7 +339,8 @@ void spawnNext(GameInfo_t* gameInfo, Figure_t* figure);
  * - COLLIDE_FIGURE_COLLISION: Фигура сталкивается с другой фигурой при
  * горизонтальном движении.
  */
-int collideCheck(GameInfo_t* gameInfo, Figure_t* figure, const int y, const int x);
+int collideCheck(GameInfo_t* gameInfo, Figure_t* figure, const int y,
+                 const int x);
 
 /**
  * @brief Рассчитывает и удаляет заполненные линии на игровом поле.
@@ -378,7 +379,6 @@ void saveHighScore(const int highScore);
  */
 void loadHighScore(int* high_score);
 
-
 /**
  * @brief Проверяет возможные столкновения фигуры с игровой областью.
  *
@@ -395,8 +395,8 @@ void loadHighScore(int* high_score);
  * @return Код коллизии:
  * - COLLIDE_CAN_MOVE: Фигура может быть перемещена.
  */
-int collideOnAction(GameInfo_t* gameInfo, Figure_t* figure, const int direction);
-
+int collideOnAction(GameInfo_t* gameInfo, Figure_t* figure,
+                    const int direction);
 
 /**
  * @brief Обрабатывает столкновение и перемещение фигуры.

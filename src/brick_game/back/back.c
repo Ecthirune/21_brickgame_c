@@ -183,7 +183,8 @@ void saveHighScore(const int highScore) {
   }
 }
 
-int collideCheck(GameInfo_t* gameInfo, Figure_t* figure, const int y, const int x) {
+int collideCheck(GameInfo_t* gameInfo, Figure_t* figure, const int y,
+                 const int x) {
   int temp_y;
   int temp_x;
   int code = COLLIDE_CAN_MOVE;
@@ -290,7 +291,7 @@ void dropFigure(GameStruct_t* data) {
   }
 }
 
-void rotateFigure(Figure_t* figure,  const int rotateNum) {
+void rotateFigure(Figure_t* figure, const int rotateNum) {
   if (figure->rotateNumeration == 3 && rotateNum > 0)
     figure->rotateNumeration = 0;
   else if (figure->rotateNumeration == 0 && rotateNum < 0)
@@ -364,28 +365,29 @@ void moveFigure(Figure_t* figure, const UserAction_t action) {
   }
 }
 
-int collideOnAction(GameInfo_t* gameInfo, Figure_t* figure, const int direction) {
+int collideOnAction(GameInfo_t* gameInfo, Figure_t* figure,
+                    const int direction) {
   int code = 5;
   switch (direction) {
-      case Left:
-          code = collideCheck(gameInfo, figure, 0, -1);
-          if (code == COLLIDE_CAN_MOVE) moveFigure(figure, Left);
-          break;
-      case Right:
-          code = collideCheck(gameInfo, figure, 0, 1);
-          if (code == COLLIDE_CAN_MOVE) moveFigure(figure, Right);
-          break;
-      case Down:
-          code = collideCheck(gameInfo, figure, 1, 0);
-          if (code == COLLIDE_CAN_MOVE) moveFigure(figure, Down);
-          break;
-      case Action:
-          rotateFigure(figure, 1);
-          int rotateCode = collideCheck(gameInfo, figure, 0, 0);
-          if (rotateCode != COLLIDE_CAN_MOVE) rotateFigure(figure, -1);
-          break;
-      default:
-          break;
+    case Left:
+      code = collideCheck(gameInfo, figure, 0, -1);
+      if (code == COLLIDE_CAN_MOVE) moveFigure(figure, Left);
+      break;
+    case Right:
+      code = collideCheck(gameInfo, figure, 0, 1);
+      if (code == COLLIDE_CAN_MOVE) moveFigure(figure, Right);
+      break;
+    case Down:
+      code = collideCheck(gameInfo, figure, 1, 0);
+      if (code == COLLIDE_CAN_MOVE) moveFigure(figure, Down);
+      break;
+    case Action:
+      rotateFigure(figure, 1);
+      int rotateCode = collideCheck(gameInfo, figure, 0, 0);
+      if (rotateCode != COLLIDE_CAN_MOVE) rotateFigure(figure, -1);
+      break;
+    default:
+      break;
   }
   return code;
 }
