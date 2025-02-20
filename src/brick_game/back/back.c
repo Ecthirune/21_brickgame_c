@@ -19,12 +19,12 @@ GameInfo_t* getGameInfo() {
   if (!game_info.field) {
     srand((unsigned int)time(NULL));
     game_info.field = initField(BACKEND_FIELD_HEIGHT, BACKEND_FIELD_WIDTH);
-    game_info.next = initField(4, 4);
+    game_info.next = initField(FIGURE_LENGTH, FIGURE_WIDTH);
     if (game_info.field == NULL || game_info.next == NULL) {
       game_info.pause = PAUSE_BACKEND_ALLOCATION_FAILED;  // LCOV_EXCL_LINE
     } else {
       game_info.high_score = 0;
-      game_info.pause = 1;
+      game_info.pause = PAUSE_ON_START;
       game_info.score = 0;
       game_info.speed = 0;
       loadHighScore(&game_info.high_score);
@@ -39,7 +39,7 @@ Figure_t* getFigureInfo() {
   static Figure_t current_figure = {};
 
   //! структура, содержащая все виды фигур для тетриса с их вариациями поворота
-  static Figure figures[7] = {
+  static Figure figures[MAX_FIGURES] = {
       // square
       {.blocks = {{{0, 7, 7, 0}, {0, 7, 7, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}},
                   {{0, 7, 7, 0}, {0, 7, 7, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}},
@@ -91,15 +91,12 @@ Figure_t* getFigureInfo() {
        }}};
 
   if (!current_figure.figureBlock) {
-    current_figure.figures[0] = &figures[0];
-    current_figure.figures[1] = &figures[1];
-    current_figure.figures[2] = &figures[2];
-    current_figure.figures[3] = &figures[3];
-    current_figure.figures[4] = &figures[4];
-    current_figure.figures[5] = &figures[5];
-    current_figure.figures[6] = &figures[6];
+    for (int i = 0; i< MAX_FIGURES; i++)
+    {
+      current_figure.figures[i] =  &figures[i];
+    }
 
-    current_figure.figureBlock = initField(4, 4);
+    current_figure.figureBlock = initField(FIGURE_LENGTH, FIGURE_WIDTH);
     current_figure.corner_x = 0;
     current_figure.corner_y = 0;
     current_figure.figureNumeration = 0;
@@ -188,8 +185,8 @@ int collideCheck(GameInfo_t* gameInfo, Figure_t* figure, const int y,
   int temp_y;
   int temp_x;
   int code = COLLIDE_CAN_MOVE;
-  for (int i = 0; i < 4 && !code; i++) {
-    for (int j = 0; j < 4 && !code; j++) {
+  for (int i = 0; i < FIGURE_LENGTH && !code; i++) {
+    for (int j = 0; j < FIGURE_WIDTH && !code; j++) {
       if (figure->figureBlock[i][j]) {
         temp_y = figure->corner_y + y + i;
         temp_x = figure->corner_x + x + j;
@@ -211,7 +208,7 @@ int collideCheck(GameInfo_t* gameInfo, Figure_t* figure, const int y,
 
 int lineGameOverCheck(GameInfo_t* gameInfo) {
   int code = 0;
-  for (int i = 0; i < 10; i++) {
+  for (int i = 0; i < BACKEND_FIELD_WIDTH; i++) {
     if (gameInfo->field[BACKEND_FIELD_SHIFT][i]) {
       code = COLLIDE_TOP_LINE_COLLISION;
     }
@@ -223,14 +220,14 @@ void calculateLines(GameInfo_t* gameInfo) {
   int lineCounter = 0;
   for (int i = BACKEND_FIELD_SHIFT; i < BACKEND_FIELD_HEIGHT; i++) {
     int isFilled = 1;
-    for (int j = 0; j < 10; j++) {
+    for (int j = 0; j < BACKEND_FIELD_WIDTH; j++) {
       if (!gameInfo->field[i][j]) isFilled = 0;
     }
     if (isFilled) {
       lineCounter++;
 
       for (int y = i; y > 0; y--) {
-        for (int x = 0; x < 10; x++)
+        for (int x = 0; x < BACKEND_FIELD_WIDTH; x++)
           gameInfo->field[y][x] = gameInfo->field[y - 1][x];
       }
     }
@@ -262,8 +259,8 @@ void calculateLines(GameInfo_t* gameInfo) {
 }
 
 void stickFigure(GameInfo_t* gameInfo, Figure_t* figure) {
-  for (int i = 0; i < 4; i++) {
-    for (int j = 0; j < 4; j++) {
+  for (int i = 0; i < FIGURE_LENGTH; i++) {
+    for (int j = 0; j < FIGURE_WIDTH; j++) {
       if (figure->figureBlock[i][j]) {
         gameInfo->field[figure->corner_y + i][figure->corner_x + j] =
             figure->figureBlock[i][j];
@@ -299,8 +296,8 @@ void rotateFigure(Figure_t* figure, const int rotateNum) {
   else
     figure->rotateNumeration += rotateNum;
 
-  for (int i = 0; i < 4; i++)
-    for (int j = 0; j < 4; j++)
+  for (int i = 0; i < FIGURE_LENGTH; i++)
+    for (int j = 0; j < FIGURE_WIDTH; j++)
       figure->figureBlock[i][j] = figure->figures[figure->figureNumeration]
                                       ->blocks[figure->rotateNumeration][i][j];
 }
@@ -309,8 +306,8 @@ void spawnNext(GameInfo_t* gameInfo, Figure_t* figure) {
   figure->nextFigureNumeration = rand() % 7;
   figure->nextRotateNumeration = rand() % 4;
 
-  for (int i = 0; i < 4; ++i) {
-    for (int j = 0; j < 4; ++j) {
+  for (int i = 0; i < FIGURE_LENGTH; ++i) {
+    for (int j = 0; j < FIGURE_WIDTH; ++j) {
       gameInfo->next[i][j] = figure->figures[figure->nextFigureNumeration]
                                  ->blocks[figure->nextRotateNumeration][i][j];
     }
@@ -322,8 +319,8 @@ void spawnFigure(GameInfo_t* gameInfo, Figure_t* figure) {
   figure->corner_y = 0;
   figure->figureNumeration = figure->nextFigureNumeration;
   figure->rotateNumeration = figure->nextRotateNumeration;
-  for (int i = 0; i < 4; i++)
-    for (int j = 0; j < 4; j++) {
+  for (int i = 0; i < FIGURE_LENGTH; i++)
+    for (int j = 0; j < FIGURE_WIDTH; j++) {
       figure->figureBlock[i][j] = gameInfo->next[i][j];
     }
 }
@@ -332,13 +329,13 @@ void newGame(GameInfo_t* gameInfo, Figure_t* figure, clock_t* tickTime) {
   for (int i = 0; i < BACKEND_FIELD_HEIGHT; i++) {
     for (int j = 0; j < BACKEND_FIELD_WIDTH; j++) gameInfo->field[i][j] = 0;
   }
-  for (int i = 0; i < 4; i++) {
-    for (int j = 0; j < 4; j++) {
+  for (int i = 0; i < FIGURE_LENGTH; i++) {
+    for (int j = 0; j < FIGURE_WIDTH; j++) {
       figure->figureBlock[i][j] = 0;
     }
   }
   gameInfo->score = 0;
-  gameInfo->pause = 0;
+  gameInfo->pause = PAUSE_OFF;
   gameInfo->speed = 0;
   figure->figureNumeration = 0;
   figure->rotateNumeration = 0;
@@ -444,8 +441,8 @@ void updateField(int** outField, const int** gameField,
     }
   }
 
-  for (int i = 0; i < 4; i++) {
-    for (int j = 0; j < 4; j++) {
+  for (int i = 0; i < FIGURE_LENGTH; i++) {
+    for (int j = 0; j < FIGURE_WIDTH; j++) {
       if (figure->figureBlock[i][j] &&
           figure->corner_y + i >= BACKEND_FIELD_SHIFT) {
         outField[figure->corner_y - BACKEND_FIELD_SHIFT + i]
@@ -456,8 +453,8 @@ void updateField(int** outField, const int** gameField,
 }
 
 void updateNextField(int** outNext, int** gameNext) {
-  for (int i = 0; i < 4; i++) {
-    for (int j = 0; j < 4; j++) {
+  for (int i = 0; i < FIGURE_LENGTH; i++) {
+    for (int j = 0; j < FIGURE_WIDTH; j++) {
       outNext[i][j] = gameNext[i][j];
     }
   }

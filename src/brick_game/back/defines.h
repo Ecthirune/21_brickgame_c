@@ -28,5 +28,13 @@
 #define COLLIDE_FIGURE_COLLISION 3
 //! Макрос определения коллизии на верхней линии поля
 #define COLLIDE_TOP_LINE_COLLISION 4
+//! Макрос для определения длины выделенного поля под фигуру
+#define FIGURE_LENGTH 4
+//! Макрос для определения ширины выделенного поля под фигуру
+#define FIGURE_WIDTH 4
+//! Макрос для определения максимального количества ротаций на одну фигуру
+#define MAX_ROTATIONS 4
+//! Макрос для определения максимального количества фигур
+#define MAX_FIGURES 7
 
 #endif  // BACK_DEFINES_H
