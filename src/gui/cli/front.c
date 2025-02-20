@@ -147,6 +147,8 @@ void startWindows() {
   boardWindow(windowsHolder);
   controlsWindow(windowsHolder);
   pauseWindow(windowsHolder);
+  do {
+  } while (drawChanges());
 }
 
 /**

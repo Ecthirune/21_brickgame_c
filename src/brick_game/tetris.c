@@ -59,11 +59,7 @@ int main(void) {
     }
   } while (gameInfo.pause != 4);
 #else
-
   startWindows();
-  do {
-  } while (drawChanges());
-
 #endif
 
   return 0;
