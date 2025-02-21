@@ -155,22 +155,22 @@ void onPlayingState(GameStruct_t* data) {
   }
 
   if (*data->gameState == GStatePlaying) switch (data->action) {
-    case Pause:
-      data->pausedTime = clock() - data->tickTime;
-      *data->gameState = GStatePause;
-      data->gameInfo->pause = PAUSE_ON_USER;
-      break;
-    case Left:
-    case Right:
-    case Action:
-      collideAndMove(data, data->action);
-      break;
-    case Down:
-      dropFigure(data);
-    default:
-      break;
+      case Pause:
+        data->pausedTime = clock() - data->tickTime;
+        *data->gameState = GStatePause;
+        data->gameInfo->pause = PAUSE_ON_USER;
+        break;
+      case Left:
+      case Right:
+      case Action:
+        collideAndMove(data, data->action);
+        break;
+      case Down:
+        dropFigure(data);
+      default:
+        break;
     }
-  }
+}
 
 void onGameOverState(GameStruct_t* data) {
   saveHighScore(data->gameInfo->high_score);

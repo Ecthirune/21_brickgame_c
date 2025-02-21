@@ -22,6 +22,5 @@
  * @param[in] user_input не обработанный ввод пользователя
  */
 UserAction_t getButton(int user_input);
- 
 
 #endif  // USERINPUT_H

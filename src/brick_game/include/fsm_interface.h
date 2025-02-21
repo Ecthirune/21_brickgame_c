@@ -76,9 +76,9 @@ typedef struct {
  */
 void userInput(UserAction_t action, /** @cond DOXYGEN_IGNORE */ bool hold
 
-  __attribute__((unused))
-  /** @endcond */);
-  
+               __attribute__((unused))
+               /** @endcond */);
+
 /**
  * @brief Обновляет текущее состояние игры.
  *
