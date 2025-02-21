@@ -74,9 +74,8 @@ typedef struct {
  *
  * @param[in] action Действие, выполненное пользователем.
  */
-void userInput(UserAction_t action, /** @cond DOXYGEN_IGNORE */ bool hold
-
-               __attribute__((unused))
+void userInput(UserAction_t action,
+               /** @cond DOXYGEN_IGNORE */ bool hold __attribute__((unused))
                /** @endcond */);
 
 /**
