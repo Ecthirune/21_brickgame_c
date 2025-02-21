@@ -82,7 +82,7 @@ $(EXECUTABLE): $(BACK_OBJ) $(FRONT_OBJ) $(MAIN_OBJ)
 
 
 all: install
-	~/.tetris/tetris
+	cd ~/.tetris && ./tetris
 
 install: $(EXECUTABLE)
 	@mkdir -p ~/.tetris
@@ -123,8 +123,8 @@ dvi:
 	fi
 
 dist: clean
-	@mkdir -p /dist
-	@tar -czf "/dist/$(DIST_NAME)-$(DIST_VERSION).tar.gz" $(BACK_DIR) $(FRONT_DIR) $(TEST_DIR) /Doxyfile "/README rus.md" /README.md Makefile README_RUS.md README.md
+	@mkdir -p dist
+	@tar -czf "dist/$(DIST_NAME)-$(DIST_VERSION).tar.gz" $(BACK_DIR) $(FRONT_DIR) $(TEST_DIR) Doxyfile "README rus.md" README.md Makefile
 	@printf "\033[0;33m Distributive placed on /dist/ \e[m \n"
 
 test: $(BACK_OBJ_TEST) $(LIBRARY_BACK_TEST) $(TEST_DIR)/main.c
