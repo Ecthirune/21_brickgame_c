@@ -15,7 +15,7 @@
  * состоянию игры
  * @param[in] data Указатель на бэкенд структуру игровых данных
  */
-void handleGameState(GameStruct_t* data);
+void handleGameState(GameStruct* data);
 
 /**
  * @brief Функция получает внутреннюю структуру данных и на основе сигнала
@@ -23,7 +23,7 @@ void handleGameState(GameStruct_t* data);
  * закрытие программы
  * @param[in] data ссылка на внутреннюю структуру данных
  */
-void onStartState(GameStruct_t* data);
+void onStartState(GameStruct* data);
 
 /**
  * @brief Обрабатывает состояние "Пауза".
@@ -35,7 +35,7 @@ void onStartState(GameStruct_t* data);
  * @param[in] data Указатель на структуру данных, содержащую информацию
  * о текущем состоянии игры и игрового поля.
  */
-void onPauseState(GameStruct_t* data);
+void onPauseState(GameStruct* data);
 
 /**
  * @brief Получает указатель на текущее состояние процесса.
@@ -48,8 +48,8 @@ void onPauseState(GameStruct_t* data);
  * @return Указатель на текущее состояние программы.
  */
 GameStatement* getGameState() {
-  static GameStatement gameState = GStateOnStart;
-  return &gameState;
+  static GameStatement game_state = G_STATE_ON_START;
+  return &game_state;
 }
 
 /**
@@ -61,16 +61,16 @@ GameStatement* getGameState() {
  * Является псевдо-синглтоном в рамках возможностей языка C.
  * @return Указатель на структуру.
  */
-GameStruct_t* getGameStruct() {
-  static GameStruct_t data = {};
+GameStruct* getGameStruct() {
+  static GameStruct data = {};
   return &data;
 }
 
-void onStartState(GameStruct_t* data) {
+void onStartState(GameStruct* data) {
   switch (data->action) {
     case Start:
-      newGame(data->gameInfo, data->figure, &data->tickTime);
-      *data->gameState = GStatePlaying;
+      newGame(data->game_info, data->figure, &data->tick_time);
+      *data->game_state = G_STATE_PLAYING;
       break;
     case Terminate:
       onExitState(data);
@@ -80,37 +80,37 @@ void onStartState(GameStruct_t* data) {
   }
 }
 
-void onPauseState(GameStruct_t* data) {
+void onPauseState(GameStruct* data) {
   switch (data->action) {
     case Pause:
-      data->gameInfo->pause = PAUSE_OFF;
-      data->tickTime = clock() + data->pausedTime;
-      *data->gameState = GStatePlaying;
+      data->game_info->pause = PAUSE_OFF;
+      data->tick_time = clock() + data->paused_time;
+      *data->game_state = G_STATE_PLAYING;
       break;
     case Terminate:
       onExitState(data);
       break;
     case Start:
-      newGame(data->gameInfo, data->figure, &data->tickTime);
-      *data->gameState = GStatePlaying;
+      newGame(data->game_info, data->figure, &data->tick_time);
+      *data->game_state = G_STATE_PLAYING;
       break;
     default:
       break;
   }
 }
 
-void handleGameState(GameStruct_t* data) {
-  switch (*data->gameState) {
-    case GStateOnStart:
+void handleGameState(GameStruct* data) {
+  switch (*data->game_state) {
+    case G_STATE_ON_START:
       onStartState(data);
       break;
-    case GStatePause:
+    case G_STATE_PAUSE:
       onPauseState(data);
       break;
-    case GStatePlaying:
+    case G_STATE_PLAYING:
       onPlayingState(data);
       break;
-    case GStateGameOver:
+    case G_STATE_GAME_OVER:
       onGameOverState(data);
       break;
     default:
@@ -120,7 +120,7 @@ void handleGameState(GameStruct_t* data) {
 
 GameInfo_t updateCurrentState() {
   static GameInfo_t out = {0};
-  GameStruct_t* data = getGameStruct();
+  GameStruct* data = getGameStruct();
   updateGameData(data);
   handleGameState(data);
   updateGameField(&out, data);
@@ -129,19 +129,19 @@ GameInfo_t updateCurrentState() {
 }
 
 void handleAction(UserAction_t action) {
-  GameStruct_t* data = getGameStruct();
+  GameStruct* data = getGameStruct();
   data->action = action;
 }
 
-void onPlayingState(GameStruct_t* data) {
+void onPlayingState(GameStruct* data) {
   clock_t currTime = clock();
   double currSpeed = 0;
   const double maxSpeed = 0.9f;
   const double minSpeed = 0.1f;
   const double maxSpeedLevel = 10.0f;
 
-  double duration = (double)(currTime - data->tickTime) / CLOCKS_PER_SEC;
-  currSpeed = maxSpeed * (1.0 - (data->gameInfo->speed / maxSpeedLevel));
+  double duration = (double)(currTime - data->tick_time) / CLOCKS_PER_SEC;
+  currSpeed = maxSpeed * (1.0 - (data->game_info->speed / maxSpeedLevel));
   if (currSpeed < minSpeed) {
     currSpeed = minSpeed;
   }
@@ -151,14 +151,14 @@ void onPlayingState(GameStruct_t* data) {
     for (int i = 0; i < tickCount; ++i) {
       collideAndMove(data, Down);
     }
-    data->tickTime += (clock_t)(tickCount * currSpeed * CLOCKS_PER_SEC);
+    data->tick_time += (clock_t)(tickCount * currSpeed * CLOCKS_PER_SEC);
   }
 
-  if (*data->gameState == GStatePlaying) switch (data->action) {
+  if (*data->game_state == G_STATE_PLAYING) switch (data->action) {
       case Pause:
-        data->pausedTime = clock() - data->tickTime;
-        *data->gameState = GStatePause;
-        data->gameInfo->pause = PAUSE_ON_USER;
+        data->paused_time = clock() - data->tick_time;
+        *data->game_state = G_STATE_PAUSE;
+        data->game_info->pause = PAUSE_ON_USER;
         break;
       case Left:
       case Right:
@@ -172,14 +172,14 @@ void onPlayingState(GameStruct_t* data) {
     }
 }
 
-void onGameOverState(GameStruct_t* data) {
-  saveHighScore(data->gameInfo->high_score);
-  *data->gameState = GStateOnStart;
-  data->gameInfo->pause = PAUSE_ON_GAMEOVER;
+void onGameOverState(GameStruct* data) {
+  saveHighScore(data->game_info->high_score);
+  *data->game_state = G_STATE_ON_START;
+  data->game_info->pause = PAUSE_ON_GAMEOVER;
 }
 
-void onExitState(GameStruct_t* data) {
-  saveHighScore(data->gameInfo->high_score);
-  data->gameInfo->pause = PAUSE_ON_EXITGAME;
-  *data->gameState = GStateExit;
+void onExitState(GameStruct* data) {
+  saveHighScore(data->game_info->high_score);
+  data->game_info->pause = PAUSE_ON_EXITGAME;
+  *data->game_state = G_STATE_EXIT;
 }

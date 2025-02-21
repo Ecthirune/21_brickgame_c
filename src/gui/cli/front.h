@@ -8,7 +8,7 @@
  */
 
 /**
- * @struct Figure_t
+ * @struct WindowsHolder
  * @brief Структура хранящая дескрипторы окон
  *
  * Содержит массив указателей на дескрипторы окон для облегчения их передачи в
@@ -16,11 +16,11 @@
  *
  */
 typedef struct WindowsHolder {
-  WINDOW* w_mainWindow;
-  WINDOW* w_controlsWindow;
-  WINDOW* w_boardWindow;
-  WINDOW* w_pauseWindow;
-} WindowsHolder_t;
+  WINDOW* main_window;
+  WINDOW* controls_window;
+  WINDOW* board_window;
+  WINDOW* pause_window;
+} WindowsHolder;
 
 /**
  * @brief Функция стартующая ncurses, инициирующая создание окон

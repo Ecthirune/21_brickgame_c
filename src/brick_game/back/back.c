@@ -33,10 +33,10 @@ GameInfo_t* getGameInfo() {
   return &game_info;
 }
 
-Figure_t* getFigureInfo() {
+Figures* getFigureInfo() {
   //! статическая переменная, используемая для хранения ссылок на фигуры
   //! тетромино и активной фигуры
-  static Figure_t current_figure = {};
+  static Figures current_figure = {};
 
   //! структура, содержащая все виды фигур для тетриса с их вариациями поворота
   static Figure figures[MAX_FIGURES] = {
@@ -90,29 +90,29 @@ Figure_t* getFigureInfo() {
            {{0, 6, 0, 0}, {6, 6, 0, 0}, {0, 6, 0, 0}, {0, 0, 0, 0}},
        }}};
 
-  if (!current_figure.figureBlock) {
+  if (!current_figure.figure_block) {
     for (int i = 0; i < MAX_FIGURES; i++) {
       current_figure.figures[i] = &figures[i];
     }
 
-    current_figure.figureBlock = initField(FIGURE_LENGTH, FIGURE_WIDTH);
+    current_figure.figure_block = initField(FIGURE_LENGTH, FIGURE_WIDTH);
     current_figure.corner_x = 0;
     current_figure.corner_y = 0;
-    current_figure.figureNumeration = 0;
-    current_figure.rotateNumeration = 0;
+    current_figure.figure_numeration = 0;
+    current_figure.rotate_numeration = 0;
   }
   return &current_figure;
 }
 
-int** initField(const int height, const int width) {
+int** initField(const int kHeight, const int kWidth) {
   int code = 1;
-  int** board = (int**)malloc(height * sizeof(int*));
+  int** board = (int**)malloc(kHeight * sizeof(int*));
   if (board == NULL) {
     code = 0;  // LCOV_EXCL_LINE
   }
   if (code)
-    for (int i = 0; i < height && code; ++i) {
-      board[i] = (int*)malloc(width * sizeof(int));
+    for (int i = 0; i < kHeight && code; ++i) {
+      board[i] = (int*)malloc(kWidth * sizeof(int));
       if (board[i] == NULL) {
         for (int j = 0; j < i; ++j) {  // LCOV_EXCL_LINE
           free(board[j]);              // LCOV_EXCL_LINE
@@ -123,8 +123,8 @@ int** initField(const int height, const int width) {
     }
 
   if (code)
-    for (int i = 0; i < height; i++) {
-      for (int j = 0; j < width; j++) {
+    for (int i = 0; i < kHeight; i++) {
+      for (int j = 0; j < kWidth; j++) {
         board[i][j] = 0;
       }
     }
@@ -135,9 +135,9 @@ int** initField(const int height, const int width) {
   return board;
 }
 
-void freeField(int** field, const int height) {
+void freeField(int** field, const int kHeight) {
   if (field == NULL) return;
-  for (int i = 0; i < height; ++i) {
+  for (int i = 0; i < kHeight; ++i) {
     free(field[i]);
   }
   free(field);
@@ -166,7 +166,7 @@ void loadHighScore(int* high_score) {
   }
 }
 
-void saveHighScore(const int highScore) {
+void saveHighScore(const int kHigh_score) {
   int code = FILE_OPEN_SUCCES;
   FILE* file = fopen("score.txt", "w");
   if (file == NULL) {
@@ -174,28 +174,28 @@ void saveHighScore(const int highScore) {
   }
 
   if (code == FILE_OPEN_SUCCES) {
-    fprintf(file, "%d\n", highScore);
+    fprintf(file, "%d\n", kHigh_score);
     fclose(file);
   }
 }
 
-int collideCheck(GameInfo_t* gameInfo, Figure_t* figure, const int y,
-                 const int x) {
+int collideCheck(const GameInfo_t* const kGame_info,
+                 const Figures* const kFigure, const int k_Y, const int k_X) {
   int temp_y;
   int temp_x;
   int code = COLLIDE_CAN_MOVE;
   for (int i = 0; i < FIGURE_LENGTH && !code; i++) {
     for (int j = 0; j < FIGURE_WIDTH && !code; j++) {
-      if (figure->figureBlock[i][j]) {
-        temp_y = figure->corner_y + y + i;
-        temp_x = figure->corner_x + x + j;
+      if (kFigure->figure_block[i][j]) {
+        temp_y = kFigure->corner_y + k_Y + i;
+        temp_x = kFigure->corner_x + k_X + j;
         if (temp_y >= BACKEND_FIELD_HEIGHT) {
           code = COLLIDE_STICK_FIGURE;
         } else if (temp_x < 0 || temp_x > BACKEND_FIELD_WIDTH - 1) {
           code = COLLIDE_BORDER_COLLISION;
-        } else if (gameInfo->field[temp_y][temp_x] && y) {
+        } else if (kGame_info->field[temp_y][temp_x] && k_Y) {
           code = COLLIDE_STICK_FIGURE;
-        } else if (gameInfo->field[temp_y][temp_x]) {
+        } else if (kGame_info->field[temp_y][temp_x]) {
           code = COLLIDE_FIGURE_COLLISION;
         }
       }
@@ -205,148 +205,150 @@ int collideCheck(GameInfo_t* gameInfo, Figure_t* figure, const int y,
   return code;
 }
 
-int lineGameOverCheck(GameInfo_t* gameInfo) {
+int lineGameOverCheck(const GameInfo_t* const kGame_info) {
   int code = 0;
   for (int i = 0; i < BACKEND_FIELD_WIDTH; i++) {
-    if (gameInfo->field[BACKEND_FIELD_SHIFT][i]) {
+    if (kGame_info->field[BACKEND_FIELD_SHIFT][i]) {
       code = COLLIDE_TOP_LINE_COLLISION;
     }
   }
   return code;
 }
 
-void calculateLines(GameInfo_t* gameInfo) {
+void calculateLines(GameInfo_t* game_info) {
   int lineCounter = 0;
   for (int i = BACKEND_FIELD_SHIFT; i < BACKEND_FIELD_HEIGHT; i++) {
     int isFilled = 1;
     for (int j = 0; j < BACKEND_FIELD_WIDTH; j++) {
-      if (!gameInfo->field[i][j]) isFilled = 0;
+      if (!game_info->field[i][j]) isFilled = 0;
     }
     if (isFilled) {
       lineCounter++;
 
       for (int y = i; y > 0; y--) {
         for (int x = 0; x < BACKEND_FIELD_WIDTH; x++)
-          gameInfo->field[y][x] = gameInfo->field[y - 1][x];
+          game_info->field[y][x] = game_info->field[y - 1][x];
       }
     }
   }
 
   switch (lineCounter) {
     case 1:
-      gameInfo->score += 100;
+      game_info->score += 100;
       break;
     case 2:
-      gameInfo->score += 300;
+      game_info->score += 300;
       break;
     case 3:
-      gameInfo->score += 700;
+      game_info->score += 700;
       break;
     case 4:
-      gameInfo->score += 1500;
+      game_info->score += 1500;
       break;
     default:
       break;
   }
-  gameInfo->speed = (gameInfo->score / 600);
-  if (gameInfo->speed > 10) {
-    gameInfo->speed = 10;
+  game_info->speed = (game_info->score / 600);
+  if (game_info->speed > 10) {
+    game_info->speed = 10;
   }
-  if (gameInfo->score > gameInfo->high_score) {
-    gameInfo->high_score = gameInfo->score;
+  if (game_info->score > game_info->high_score) {
+    game_info->high_score = game_info->score;
   }
 }
 
-void stickFigure(GameInfo_t* gameInfo, Figure_t* figure) {
+void stickFigure(GameInfo_t* game_info, const Figures* const kFigure) {
   for (int i = 0; i < FIGURE_LENGTH; i++) {
     for (int j = 0; j < FIGURE_WIDTH; j++) {
-      if (figure->figureBlock[i][j]) {
-        gameInfo->field[figure->corner_y + i][figure->corner_x + j] =
-            figure->figureBlock[i][j];
+      if (kFigure->figure_block[i][j]) {
+        game_info->field[kFigure->corner_y + i][kFigure->corner_x + j] =
+            kFigure->figure_block[i][j];
       }
     }
   }
-  calculateLines(gameInfo);
+  calculateLines(game_info);
 }
 
-void dropFigure(GameStruct_t* data) {
+void dropFigure(GameStruct* data) {
   int code = 5;
   do {
-    code = collideCheck(data->gameInfo, data->figure, 1, 0);
+    code = collideCheck(data->game_info, data->figure, 1, 0);
     if (code == COLLIDE_CAN_MOVE) moveFigure(data->figure, Down);
   } while (code == COLLIDE_CAN_MOVE);
-  stickFigure(data->gameInfo, data->figure);
-  code = lineGameOverCheck(data->gameInfo);
+  stickFigure(data->game_info, data->figure);
+  code = lineGameOverCheck(data->game_info);
   if (code != COLLIDE_TOP_LINE_COLLISION) {
-    spawnFigure(data->gameInfo, data->figure);
-    spawnNext(data->gameInfo, data->figure);
-    code = collideCheck(data->gameInfo, data->figure, 0, 0);
+    spawnFigure(data->game_info, data->figure);
+    spawnNext(data->game_info, data->figure);
+    code = collideCheck(data->game_info, data->figure, 0, 0);
   }
   if (code == COLLIDE_FIGURE_COLLISION || code == COLLIDE_TOP_LINE_COLLISION) {
-    *data->gameState = GStateGameOver;
+    *data->game_state = G_STATE_GAME_OVER;
   }
 }
 
-void rotateFigure(Figure_t* figure, const int rotateNum) {
-  if (figure->rotateNumeration == 3 && rotateNum > 0)
-    figure->rotateNumeration = 0;
-  else if (figure->rotateNumeration == 0 && rotateNum < 0)
-    figure->rotateNumeration = 3;
+void rotateFigure(Figures* figure, const int kRotate_num) {
+  if (figure->rotate_numeration == 3 && kRotate_num > 0)
+    figure->rotate_numeration = 0;
+  else if (figure->rotate_numeration == 0 && kRotate_num < 0)
+    figure->rotate_numeration = 3;
   else
-    figure->rotateNumeration += rotateNum;
+    figure->rotate_numeration += kRotate_num;
 
   for (int i = 0; i < FIGURE_LENGTH; i++)
     for (int j = 0; j < FIGURE_WIDTH; j++)
-      figure->figureBlock[i][j] = figure->figures[figure->figureNumeration]
-                                      ->blocks[figure->rotateNumeration][i][j];
+      figure->figure_block[i][j] =
+          figure->figures[figure->figure_numeration]
+              ->blocks[figure->rotate_numeration][i][j];
 }
 
-void spawnNext(GameInfo_t* gameInfo, Figure_t* figure) {
-  figure->nextFigureNumeration = rand() % 7;
-  figure->nextRotateNumeration = rand() % 4;
+void spawnNext(GameInfo_t* game_info, Figures* figure) {
+  figure->next_figure_numeration = rand() % 7;
+  figure->next_rotate_numeration = rand() % 4;
 
   for (int i = 0; i < FIGURE_LENGTH; ++i) {
     for (int j = 0; j < FIGURE_WIDTH; ++j) {
-      gameInfo->next[i][j] = figure->figures[figure->nextFigureNumeration]
-                                 ->blocks[figure->nextRotateNumeration][i][j];
+      game_info->next[i][j] =
+          figure->figures[figure->next_figure_numeration]
+              ->blocks[figure->next_rotate_numeration][i][j];
     }
   }
 }
 
-void spawnFigure(GameInfo_t* gameInfo, Figure_t* figure) {
+void spawnFigure(const GameInfo_t* const kGame_info, Figures* figure) {
   figure->corner_x = 3;
   figure->corner_y = 0;
-  figure->figureNumeration = figure->nextFigureNumeration;
-  figure->rotateNumeration = figure->nextRotateNumeration;
+  figure->figure_numeration = figure->next_figure_numeration;
+  figure->rotate_numeration = figure->next_rotate_numeration;
   for (int i = 0; i < FIGURE_LENGTH; i++)
     for (int j = 0; j < FIGURE_WIDTH; j++) {
-      figure->figureBlock[i][j] = gameInfo->next[i][j];
+      figure->figure_block[i][j] = kGame_info->next[i][j];
     }
 }
 
-void newGame(GameInfo_t* gameInfo, Figure_t* figure, clock_t* tickTime) {
+void newGame(GameInfo_t* game_info, Figures* figure, clock_t* tick_time) {
   for (int i = 0; i < BACKEND_FIELD_HEIGHT; i++) {
-    for (int j = 0; j < BACKEND_FIELD_WIDTH; j++) gameInfo->field[i][j] = 0;
+    for (int j = 0; j < BACKEND_FIELD_WIDTH; j++) game_info->field[i][j] = 0;
   }
   for (int i = 0; i < FIGURE_LENGTH; i++) {
     for (int j = 0; j < FIGURE_WIDTH; j++) {
-      figure->figureBlock[i][j] = 0;
+      figure->figure_block[i][j] = 0;
     }
   }
-  gameInfo->score = 0;
-  gameInfo->pause = PAUSE_OFF;
-  gameInfo->speed = 0;
-  figure->figureNumeration = 0;
-  figure->rotateNumeration = 0;
+  game_info->score = 0;
+  game_info->pause = PAUSE_OFF;
+  game_info->speed = 0;
+  figure->figure_numeration = 0;
+  figure->rotate_numeration = 0;
 
-  spawnNext(gameInfo, figure);
-  spawnFigure(gameInfo, figure);
-  spawnNext(gameInfo, figure);
-  *tickTime = clock();
+  spawnNext(game_info, figure);
+  spawnFigure(game_info, figure);
+  spawnNext(game_info, figure);
+  *tick_time = clock();
 }
 
-void moveFigure(Figure_t* figure, const UserAction_t action) {
-  switch (action) {
+void moveFigure(Figures* figure, const UserAction_t kAction) {
+  switch (kAction) {
     case Left:
       figure->corner_x -= 1;
       break;
@@ -361,25 +363,25 @@ void moveFigure(Figure_t* figure, const UserAction_t action) {
   }
 }
 
-int collideOnAction(GameInfo_t* gameInfo, Figure_t* figure,
-                    const int direction) {
+int collideOnAction(const GameInfo_t* const kGame_info, Figures* figure,
+                    const int kDirection) {
   int code = 5;
-  switch (direction) {
+  switch (kDirection) {
     case Left:
-      code = collideCheck(gameInfo, figure, 0, -1);
+      code = collideCheck(kGame_info, figure, 0, -1);
       if (code == COLLIDE_CAN_MOVE) moveFigure(figure, Left);
       break;
     case Right:
-      code = collideCheck(gameInfo, figure, 0, 1);
+      code = collideCheck(kGame_info, figure, 0, 1);
       if (code == COLLIDE_CAN_MOVE) moveFigure(figure, Right);
       break;
     case Down:
-      code = collideCheck(gameInfo, figure, 1, 0);
+      code = collideCheck(kGame_info, figure, 1, 0);
       if (code == COLLIDE_CAN_MOVE) moveFigure(figure, Down);
       break;
     case Action:
       rotateFigure(figure, 1);
-      int rotateCode = collideCheck(gameInfo, figure, 0, 0);
+      int rotateCode = collideCheck(kGame_info, figure, 0, 0);
       if (rotateCode != COLLIDE_CAN_MOVE) rotateFigure(figure, -1);
       break;
     default:
@@ -388,81 +390,82 @@ int collideOnAction(GameInfo_t* gameInfo, Figure_t* figure,
   return code;
 }
 
-void collideAndMove(GameStruct_t* data, const int direction) {
-  int code = collideOnAction(data->gameInfo, data->figure, direction);
+void collideAndMove(GameStruct* data, const int kDirection) {
+  int code = collideOnAction(data->game_info, data->figure, kDirection);
 
   if (code == COLLIDE_STICK_FIGURE) {
-    stickFigure(data->gameInfo, data->figure);
-    code = lineGameOverCheck(data->gameInfo);
+    stickFigure(data->game_info, data->figure);
+    code = lineGameOverCheck(data->game_info);
 
     if (code != COLLIDE_TOP_LINE_COLLISION) {
-      spawnFigure(data->gameInfo, data->figure);
-      spawnNext(data->gameInfo, data->figure);
-      code = collideCheck(data->gameInfo, data->figure, 0, 0);
+      spawnFigure(data->game_info, data->figure);
+      spawnNext(data->game_info, data->figure);
+      code = collideCheck(data->game_info, data->figure, 0, 0);
     }
     if (code == COLLIDE_FIGURE_COLLISION ||
         code == COLLIDE_TOP_LINE_COLLISION) {
-      *data->gameState = GStateGameOver;
+      *data->game_state = G_STATE_GAME_OVER;
     }
   }
 }
 
-void updateGameData(GameStruct_t* data) {
-  data->gameInfo = getGameInfo();
+void updateGameData(GameStruct* data) {
+  data->game_info = getGameInfo();
   data->figure = getFigureInfo();
-  data->gameState = getGameState();
+  data->game_state = getGameState();
 }
 
-void updateGameField(GameInfo_t* out, const GameStruct_t* data) {
+void updateGameField(GameInfo_t* out, const GameStruct* const kData) {
   if (!out->field) {
     out->field = initField(20, 10);
     out->next = initField(4, 4);
   }
 
   if (out->field && out->next) {
-    out->score = data->gameInfo->score;
-    out->pause = data->gameInfo->pause;
-    out->speed = data->gameInfo->speed;
-    out->high_score = data->gameInfo->high_score;
+    out->score = kData->game_info->score;
+    out->pause = kData->game_info->pause;
+    out->speed = kData->game_info->speed;
+    out->high_score = kData->game_info->high_score;
 
-    updateField(out->field, (const int**)data->gameInfo->field, data->figure);
-    updateNextField(out->next, data->gameInfo->next);
+    updateField(out->field, (const int**)kData->game_info->field,
+                kData->figure);
+    updateNextField(out->next, (const int** const)kData->game_info->next);
   } else {
     out->pause = PAUSE_BACKEND_ALLOCATION_FAILED;
   }
 }
 
-void updateField(int** outField, const int** gameField,
-                 const Figure_t* figure) {
+void updateField(int** outField, const int** const kGameField,
+                 const Figures* const kFigure) {
   for (int i = 0; i < BACKEND_FIELD_HEIGHT - BACKEND_FIELD_SHIFT; i++) {
     for (int j = 0; j < BACKEND_FIELD_WIDTH; j++) {
-      outField[i][j] = gameField[i + BACKEND_FIELD_SHIFT][j];
+      outField[i][j] = kGameField[i + BACKEND_FIELD_SHIFT][j];
     }
   }
 
   for (int i = 0; i < FIGURE_LENGTH; i++) {
     for (int j = 0; j < FIGURE_WIDTH; j++) {
-      if (figure->figureBlock[i][j] &&
-          figure->corner_y + i >= BACKEND_FIELD_SHIFT) {
-        outField[figure->corner_y - BACKEND_FIELD_SHIFT + i]
-                [figure->corner_x + j] = figure->figureBlock[i][j];
+      if (kFigure->figure_block[i][j] &&
+          kFigure->corner_y + i >= BACKEND_FIELD_SHIFT) {
+        outField[kFigure->corner_y - BACKEND_FIELD_SHIFT + i]
+                [kFigure->corner_x + j] = kFigure->figure_block[i][j];
       }
     }
   }
 }
 
-void updateNextField(int** outNext, int** gameNext) {
+void updateNextField(int** outNext, const int** const kGameNext) {
   for (int i = 0; i < FIGURE_LENGTH; i++) {
     for (int j = 0; j < FIGURE_WIDTH; j++) {
-      outNext[i][j] = gameNext[i][j];
+      outNext[i][j] = kGameNext[i][j];
     }
   }
 }
 
-void handleResourceCleanup(GameInfo_t* out, GameStruct_t* data) {
+void handleResourceCleanup(GameInfo_t* out, GameStruct* data) {
   if (out->pause == PAUSE_ON_EXITGAME) {
-    freeField(data->gameInfo->field, BACKEND_FIELD_HEIGHT);
-    freeField(data->gameInfo->next, 4);
-    freeField(data->figure->figureBlock, 4);
+    freeField(data->game_info->field, BACKEND_FIELD_HEIGHT);
+    freeField(data->game_info->next, 4);
+    freeField(data->figure->figure_block, 4);
   }
 }

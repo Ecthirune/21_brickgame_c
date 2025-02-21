@@ -24,6 +24,7 @@ TEST_DIR = tests
 BUILD_DIR = build
 TEST_BUILD_DIR = test_build
 BINARIES = binaries
+DEST_DIR = ~/.tetris
 
 # Объектные файлы
 BACK_OBJ = $(BACK_SRC:.c=.o)
@@ -85,8 +86,9 @@ all: $(EXECUTABLE)
 	cd $(BINARIES) && ./tetris
 
 install: $(EXECUTABLE)
-	@mkdir -p $(DESTDIR)
-	cp $(EXECUTABLE) $(DESTDIR)/
+	@mkdir -p $(DEST_DIR)
+	cp $(EXECUTABLE) $(DEST_DIR)/
+	@printf "\033[0;33m Game installed in ~/.tetris/ \e[m \n"
 
 uninstall:
 	rm -rf ~/.tetris

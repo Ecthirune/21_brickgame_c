@@ -8,11 +8,12 @@ START_TEST(exit_test1) {
   userInput(10, false);
   updateCurrentState();
   GameStatement* statement = getGameState();
-  ck_assert_msg(*statement == GStateOnStart, "GState is not GStateOnStart");
+  ck_assert_msg(*statement == G_STATE_ON_START,
+                "GState is not G_STATE_ON_START");
   userInput(Terminate, false);
   updateCurrentState();
   statement = getGameState();
-  ck_assert_msg(*statement == GStateExit, "GState is not GStateExit");
+  ck_assert_msg(*statement == G_STATE_EXIT, "GState is not G_STATE_EXIT");
 }
 END_TEST
 
@@ -20,7 +21,7 @@ START_TEST(game_test2) {
   userInput(Start, false);
   updateCurrentState();
   GameStatement* statement = getGameState();
-  ck_assert_msg(*statement == GStatePlaying, "GState is not GStatePlaying");
+  ck_assert_msg(*statement == G_STATE_PLAYING, "GState is not G_STATE_PLAYING");
   userInput(Left, false);
   updateCurrentState();
   userInput(Left, false);
@@ -30,11 +31,11 @@ START_TEST(game_test2) {
   userInput(Pause, false);
   updateCurrentState();
   statement = getGameState();
-  ck_assert_msg(*statement == GStatePause, "GState is not GStatePause");
+  ck_assert_msg(*statement == G_STATE_PAUSE, "GState is not G_STATE_PAUSE");
   userInput(Terminate, false);
   updateCurrentState();
   statement = getGameState();
-  ck_assert_msg(*statement == GStateExit, "GState is not GStateExit");
+  ck_assert_msg(*statement == G_STATE_EXIT, "GState is not G_STATE_EXIT");
 }
 
 START_TEST(game_test3) {
@@ -85,7 +86,7 @@ START_TEST(game_test8) {
 START_TEST(game_test9) {
   userInput(Start, false);
   updateCurrentState();
-  GameStruct_t* data = getGameStruct();
+  GameStruct* data = getGameStruct();
   collideAndMove(data, Up);
   updateCurrentState();
 }
@@ -111,8 +112,8 @@ START_TEST(game_test11) {
 START_TEST(game_test12) {
   userInput(Start, false);
   updateCurrentState();
-  GameStruct_t* data = getGameStruct();
-  data->tickTime = data->tickTime - 150000000;
+  GameStruct* data = getGameStruct();
+  data->tick_time = data->tick_time - 150000000;
   updateCurrentState();
 }
 
@@ -134,22 +135,22 @@ START_TEST(game_test13) {
 START_TEST(game_test14) {
   userInput(Start, false);
   updateCurrentState();
-  GameStruct_t* data = getGameStruct();
+  GameStruct* data = getGameStruct();
   for (int i = 0; i < 4; i++) {
-    for (int j = 0; j < 4; j++) data->figure->figureBlock[i][j] = 0;
+    for (int j = 0; j < 4; j++) data->figure->figure_block[i][j] = 0;
   }
 
-  data->figure->figureBlock[0][0] = 1;
-  data->figure->figureBlock[1][0] = 1;
-  data->figure->figureBlock[2][0] = 1;
-  data->figure->figureBlock[3][0] = 1;
+  data->figure->figure_block[0][0] = 1;
+  data->figure->figure_block[1][0] = 1;
+  data->figure->figure_block[2][0] = 1;
+  data->figure->figure_block[3][0] = 1;
   data->figure->corner_x = 0;
 
   for (int i = 1; i < 10; i++) {
-    data->gameInfo->field[22][i] = 1;
-    data->gameInfo->field[21][i] = 1;
-    data->gameInfo->field[20][i] = 1;
-    data->gameInfo->field[19][i] = 1;
+    data->game_info->field[22][i] = 1;
+    data->game_info->field[21][i] = 1;
+    data->game_info->field[20][i] = 1;
+    data->game_info->field[19][i] = 1;
   }
 
   userInput(Left, false);
@@ -161,7 +162,7 @@ START_TEST(game_test14) {
     updateCurrentState();
   }
   data = getGameStruct();
-  ck_assert_msg(data->gameInfo->score == 1500, "Score is not 1500");
+  ck_assert_msg(data->game_info->score == 1500, "Score is not 1500");
 }
 
 START_TEST(game_test15) {
@@ -174,27 +175,28 @@ START_TEST(game_test15) {
 
   GameStatement* statement = getGameState();
 
-  ck_assert_msg(*statement == GStateOnStart, "GState is not GStateOnStart");
+  ck_assert_msg(*statement == G_STATE_ON_START,
+                "GState is not G_STATE_ON_START");
 }
 
 START_TEST(game_test16) {
   userInput(Start, false);
   updateCurrentState();
-  GameStruct_t* data = getGameStruct();
+  GameStruct* data = getGameStruct();
   for (int i = 0; i < 4; i++) {
-    for (int j = 0; j < 4; j++) data->figure->figureBlock[i][j] = 0;
+    for (int j = 0; j < 4; j++) data->figure->figure_block[i][j] = 0;
   }
 
-  data->figure->figureBlock[0][0] = 1;
-  data->figure->figureBlock[1][0] = 1;
-  data->figure->figureBlock[2][0] = 1;
-  data->figure->figureBlock[3][0] = 1;
+  data->figure->figure_block[0][0] = 1;
+  data->figure->figure_block[1][0] = 1;
+  data->figure->figure_block[2][0] = 1;
+  data->figure->figure_block[3][0] = 1;
   data->figure->corner_x = 0;
 
   for (int i = 1; i < 10; i++) {
-    data->gameInfo->field[22][i] = 1;
-    data->gameInfo->field[21][i] = 1;
-    data->gameInfo->field[20][i] = 1;
+    data->game_info->field[22][i] = 1;
+    data->game_info->field[21][i] = 1;
+    data->game_info->field[20][i] = 1;
   }
 
   userInput(Left, false);
@@ -207,26 +209,26 @@ START_TEST(game_test16) {
   }
   data = getGameStruct();
 
-  ck_assert_msg(data->gameInfo->score == 700, "Score is not 700");
+  ck_assert_msg(data->game_info->score == 700, "Score is not 700");
 }
 
 START_TEST(game_test17) {
   userInput(Start, false);
   updateCurrentState();
-  GameStruct_t* data = getGameStruct();
+  GameStruct* data = getGameStruct();
   for (int i = 0; i < 4; i++) {
-    for (int j = 0; j < 4; j++) data->figure->figureBlock[i][j] = 0;
+    for (int j = 0; j < 4; j++) data->figure->figure_block[i][j] = 0;
   }
 
-  data->figure->figureBlock[0][0] = 1;
-  data->figure->figureBlock[1][0] = 1;
-  data->figure->figureBlock[2][0] = 1;
-  data->figure->figureBlock[3][0] = 1;
+  data->figure->figure_block[0][0] = 1;
+  data->figure->figure_block[1][0] = 1;
+  data->figure->figure_block[2][0] = 1;
+  data->figure->figure_block[3][0] = 1;
   data->figure->corner_x = 0;
 
   for (int i = 1; i < 10; i++) {
-    data->gameInfo->field[22][i] = 1;
-    data->gameInfo->field[21][i] = 1;
+    data->game_info->field[22][i] = 1;
+    data->game_info->field[21][i] = 1;
   }
 
   userInput(Left, false);
@@ -241,24 +243,24 @@ START_TEST(game_test17) {
   updateCurrentState();
 
   data = getGameStruct();
-  ck_assert_msg(data->gameInfo->score == 300, "Score is not 300");
+  ck_assert_msg(data->game_info->score == 300, "Score is not 300");
 }
 START_TEST(game_test18) {
   userInput(Start, false);
   updateCurrentState();
-  GameStruct_t* data = getGameStruct();
+  GameStruct* data = getGameStruct();
   for (int i = 0; i < 4; i++) {
-    for (int j = 0; j < 4; j++) data->figure->figureBlock[i][j] = 0;
+    for (int j = 0; j < 4; j++) data->figure->figure_block[i][j] = 0;
   }
 
-  data->figure->figureBlock[0][0] = 1;
-  data->figure->figureBlock[1][0] = 1;
-  data->figure->figureBlock[2][0] = 1;
-  data->figure->figureBlock[3][0] = 1;
+  data->figure->figure_block[0][0] = 1;
+  data->figure->figure_block[1][0] = 1;
+  data->figure->figure_block[2][0] = 1;
+  data->figure->figure_block[3][0] = 1;
   data->figure->corner_x = 0;
 
   for (int i = 1; i < 10; i++) {
-    data->gameInfo->field[22][i] = 1;
+    data->game_info->field[22][i] = 1;
   }
 
   userInput(Left, false);
@@ -270,26 +272,26 @@ START_TEST(game_test18) {
     updateCurrentState();
   }
   data = getGameStruct();
-  ck_assert_msg(data->gameInfo->score == 100, "Score is not 100");
+  ck_assert_msg(data->game_info->score == 100, "Score is not 100");
 }
 
 START_TEST(game_test19) {
   userInput(Start, false);
   updateCurrentState();
-  GameStruct_t* data = getGameStruct();
+  GameStruct* data = getGameStruct();
   for (int i = 0; i < 4; i++) {
-    for (int j = 0; j < 4; j++) data->figure->figureBlock[i][j] = 0;
+    for (int j = 0; j < 4; j++) data->figure->figure_block[i][j] = 0;
   }
 
-  data->figure->figureBlock[0][0] = 1;
+  data->figure->figure_block[0][0] = 1;
   data->figure->corner_x = 0;
 
   for (int i = 1; i < 10; i++) {
     for (int j = 4; j < BACKEND_FIELD_HEIGHT; j++)
-      data->gameInfo->field[j][i] = 1;
+      data->game_info->field[j][i] = 1;
   }
 
-  data->gameInfo->field[5][0] = 1;
+  data->game_info->field[5][0] = 1;
 
   userInput(Left, false);
   updateCurrentState();
@@ -311,37 +313,37 @@ START_TEST(game_test19) {
   updateCurrentState();
 
   data = getGameStruct();
-  ck_assert_msg(data->gameInfo->score == 300, "Score is not 300");
+  ck_assert_msg(data->game_info->score == 300, "Score is not 300");
 }
 START_TEST(game_test20) {
   userInput(Start, false);
   updateCurrentState();
-  GameStruct_t* data = getGameStruct();
-  data->gameInfo->speed = 11;
+  GameStruct* data = getGameStruct();
+  data->game_info->speed = 11;
   for (int i = 0; i < 4; i++) {
-    for (int j = 0; j < 4; j++) data->figure->figureBlock[i][j] = 0;
+    for (int j = 0; j < 4; j++) data->figure->figure_block[i][j] = 0;
   }
 
-  data->figure->figureBlock[0][0] = 1;
-  data->figure->figureBlock[1][0] = 1;
-  data->figure->figureBlock[2][0] = 1;
-  data->figure->figureBlock[3][0] = 1;
+  data->figure->figure_block[0][0] = 1;
+  data->figure->figure_block[1][0] = 1;
+  data->figure->figure_block[2][0] = 1;
+  data->figure->figure_block[3][0] = 1;
   data->figure->corner_x = 0;
 
   for (int i = 1; i < 10; i++) {
-    data->gameInfo->field[19][i] = 1;
+    data->game_info->field[19][i] = 1;
   }
 
   userInput(Left, false);
   updateCurrentState();
   userInput(Left, false);
   updateCurrentState();
-  data->gameInfo->score = 7000;
+  data->game_info->score = 7000;
   for (int i = 0; i < BACKEND_FIELD_HEIGHT; i++) {
     userInput(Down, false);
     updateCurrentState();
   }
-  ck_assert_msg(data->gameInfo->speed == 10, "Speed is not 10");
+  ck_assert_msg(data->game_info->speed == 10, "Speed is not 10");
 }
 
 START_TEST(game_test21) {

@@ -20,13 +20,13 @@
  * игра.
  */
 typedef enum {
-  GStateOnStart,
-  GStateNone,
-  GStatePause,
-  GStateNewGame,
-  GStatePlaying,
-  GStateGameOver,
-  GStateExit,
+  G_STATE_ON_START = 0,
+  G_STATE_NONE = 1,
+  G_STATE_PAUSE = 2,
+  G_STATE_NEW_GAME = 3,
+  G_STATE_PLAYING = 4,
+  G_STATE_GAME_OVER,
+  G_STATE_EXIT,
 } GameStatement;
 
 /**
@@ -45,7 +45,7 @@ typedef struct {
 } Figure;
 
 /**
- * @struct Figure_t
+ * @struct Figures
  * @brief Структура, представляющая набор фигур для игры.
  *
  * Содержит массив указателей на фигуры, информацию о текущей и следующей
@@ -56,21 +56,20 @@ typedef struct {
   //! Массив указателей на структуры Figure, представляющие возможные фигуры.
   Figure* figures[MAX_FIGURES];
   //! Индекс текущей ротации фигуры, используемой на поле.
-  int rotateNumeration;
+  int rotate_numeration;
   //! Индекс текущей фигуры, используемой на поле.
-  int figureNumeration;
+  int figure_numeration;
   //! Индекс ротации следующей фигуры.
-  int nextRotateNumeration;
+  int next_rotate_numeration;
   //! Индекс следующей фигуры
-  int nextFigureNumeration;
+  int next_figure_numeration;
   //! Двумерный массив, представляющий блок текущей фигуры
-  int** figureBlock;
+  int** figure_block;
   //! Координата X верхнего левого угла блока текущей фигуры на игровом поле.
   int corner_x;
   //! Координата Y верхнего левого угла блока текущей фигуры на игровом поле.
   int corner_y;
-
-} Figure_t;
+} Figures;
 
 /**
  * @brief Рассчитывает заполненность верхней границы игрового поля
@@ -79,14 +78,14 @@ typedef struct {
  * ячейку на заполненность. Если ячейк заполнена - функция возвращает код
  * ошибки, сигнализирующий о статусе проигрыша игры
  *
- * @param[in] gameInfo Указатель на структуру GameInfo_t, содержащую информацию
- * о состоянии игры, включая игровое поле, счет, скорость и рекорд.
+ * @param[in] kGame_info Указатель на структуру GameInfo_t, содержащую
+ * информацию о состоянии игры, включая игровое поле, счет, скорость и рекорд.
  * @return Код ошибки
  */
-int lineGameOverCheck(GameInfo_t* gameInfo);
+int lineGameOverCheck(const GameInfo_t* const kGame_info);
 
 /**
- * @struct GameStruct_t
+ * @struct GameStruct
  * @brief Структура, содержащая информацию о текущем состоянии игры и игрового
  * поля.
  *
@@ -95,21 +94,21 @@ int lineGameOverCheck(GameInfo_t* gameInfo);
  */
 typedef struct {
   //! Указатель на структуру основных данных игры
-  GameInfo_t* gameInfo;
+  GameInfo_t* game_info;
   //! Указатель на текущую фигуру управляемую пользователем
-  Figure_t* figure;
+  Figures* figure;
   //! Указатель на структуру статуса приложения в контроллере
-  GameStatement* gameState;
+  GameStatement* game_state;
   //! Переменная отвечающая за сохранение снапшота времени используемого для
   //! подсчета тиков
-  clock_t tickTime;
+  clock_t tick_time;
   //! Переменная хранящая время, проведенное игроком в паузе
-  clock_t pausedTime;
+  clock_t paused_time;
   //! Переменная, используемая для интерпретации ввода пользователя в
   //! соответствующий сигнал
   UserAction_t action;
 
-} GameStruct_t;
+} GameStruct;
 
 /**
  * @brief Инициализирует область в памяти соответствующей длины и ширины.
@@ -118,13 +117,13 @@ typedef struct {
  * высотой и шириной. Изначально все ячейки массива инициализируются нулями.
  * Если выделение памяти не удалось, функция возвращает NULL.
  *
- * @param[in] height Высота (количество строк).
- * @param[in] width Ширина (количество столбцов).
+ * @param[in] kHeight Высота (количество строк).
+ * @param[in] kWidth Ширина (количество столбцов).
  * @return Указатель на выделенную и инициализированную
  *         область памяти (двумерный массив) или NULL в случае
  *         ошибки при выделении памяти.
  */
-int** initField(const int height, const int width);
+int** initField(const int kHeight, const int kWidth);
 
 /**
  * @brief Освобождает выделенную память.
@@ -138,10 +137,10 @@ int** initField(const int height, const int width);
  *
  * @param[in] field Указатель на двумерный массив (массив указателей),
  *              представляющий поле выделенной памяти.
- * @param[in] height Высота массива, указывающая количество строк в
+ * @param[in] kHeight Высота массива, указывающая количество строк в
  *               двумерном массиве.
  */
-void freeField(int** field, const int height);
+void freeField(int** field, const int kHeight);
 
 /**
  * @brief Получает указатель на статическую структуру GameInfo_t.
@@ -164,12 +163,12 @@ GameInfo_t* getGameInfo();
 /**
  * @brief Получает информацию о текущей фигуре.
  *
- * Данная функция возвращает указатель на статическую структуру Figure_t,
+ * Данная функция возвращает указатель на статическую структуру Figure,
  * которая содержит информацию о текущей фигуре в игре.
  * Фигуры хранятся в статическом массиве из 7 элементов, каждый из которых
  * представляет собой одну из стандартных фигур (квадрат, I, L, J, S, Z, T).
  *
- * @return Указатель на структуру Figure_t, содержащую информацию о текущей
+ * @return Указатель на структуру Figure, содержащую информацию о текущей
  * фигуре.
  *
  * @note Функция использует статическую переменную для хранения текущей фигуры,
@@ -179,7 +178,7 @@ GameInfo_t* getGameInfo();
  *
  * Является псевдо-синглтоном в рамках возможностей языка C.
  */
-Figure_t* getFigureInfo();
+Figures* getFigureInfo();
 
 /*!
  * @brief Перемещает фигуру в игровом поле.
@@ -190,12 +189,12 @@ Figure_t* getFigureInfo();
  * `corner_y` фигуры. Если действие не распознано, фигура перемещается
  * вниз по умолчанию.
  *
- * @param[in] figure Указатель на структуру Figure_t, представляющую
+ * @param[in] figure Указатель на структуру Figure, представляющую
  *               фигуру, которую нужно переместить.
- * @param[in] action Действие пользователя типа UserAction_t, указывающее
+ * @param[in] kAction Действие пользователя типа UserAction_t, указывающее
  *               направление перемещения фигуры.
  */
-void moveFigure(Figure_t* figure, const UserAction_t action);
+void moveFigure(Figures* figure, const UserAction_t kAction);
 
 /*!
  * @brief Инициализирует новую игру.
@@ -206,14 +205,14 @@ void moveFigure(Figure_t* figure, const UserAction_t action);
  * и скорости игры. Нумерация текущей фигуры и её ориентации
  * сбрасываются в 0.
  *
- * @param[in] gameInfo Указатель на структуру GameInfo_t, содержащую информацию
+ * @param[in] game_info Указатель на структуру GameInfo_t, содержащую информацию
  * о состоянии игры, включая игровое поле и текущий счёт.
- * @param[in] figure Указатель на структуру Figure_t, представляющую фигуру,
+ * @param[in] figure Указатель на структуру Figure, представляющую фигуру,
  *               которая будет использоваться в игре.
- * @param[in] tickTime указатель на структуру, запоминающий время спавна прошлой
- * фигуры
+ * @param[in] tick_time указатель на структуру, запоминающий время спавна
+ * прошлой фигуры
  */
-void newGame(GameInfo_t* gameInfo, Figure_t* figure, clock_t* tickTime);
+void newGame(GameInfo_t* game_info, Figures* figure, clock_t* tick_time);
 
 /*!
  * @brief Поворачивает фигуру на игровом поле.
@@ -224,26 +223,26 @@ void newGame(GameInfo_t* gameInfo, Figure_t* figure, clock_t* tickTime);
  * отрицательное - против часовой стрелки). Функция обновляет
  * `rotateNumeration` для фигуры, обеспечивая цикличность поворотов.
  *
- * @param figure Указатель на структуру Figure_t, представляющую фигуру,
+ * @param figure Указатель на структуру Figure, представляющую фигуру,
  *               которую необходимо повернуть.
- * @param rotateNum Число указывающее номер будущего поворота.
+ * @param kRotate_num Число указывающее номер будущего поворота.
  */
-void rotateFigure(Figure_t* figure, const int rotateNum);
+void rotateFigure(Figures* figure, const int kRotate_num);
 
 /*!
  * @brief Закрепляет фигуру на игровом поле.
  *
  * Эта функция берет текущую фигуру и добавляет ее блоки на игровое поле,
- * устанавливая соответствующие ячейки в поле `gameInfo`. Если блок фигуры
+ * устанавливая соответствующие ячейки в поле `game_info`. Если блок фигуры
  * существует, он будет помещен в положение, указанное `corner_y` и `corner_x`
  * фигуры, таким образом фиксируя фигуру на поле.
  *
- * @param[in] gameInfo Указатель на структуру GameInfo_t, содержащую информацию
+ * @param[in] game_info Указатель на структуру GameInfo_t, содержащую информацию
  * о состоянии игры, включая игровое поле.
- * @param[in] figure Указатель на структуру Figure_t, представляющую текущую
+ * @param[in] kFigure Указатель на структуру Figure, представляющую текущую
  * фигуру, которая должна быть закреплена.
  */
-void stickFigure(GameInfo_t* gameInfo, Figure_t* figure);
+void stickFigure(GameInfo_t* game_info, const Figures* const kFigure);
 
 /*!
  * @brief Сбрасывает фигуру на дно стакана
@@ -251,7 +250,7 @@ void stickFigure(GameInfo_t* gameInfo, Figure_t* figure);
  * @param[in] data Указатель на структуру данных, содержащую информацию
  * о текущем состоянии игры и игрового поля.
  */
-void dropFigure(GameStruct_t* data);
+void dropFigure(GameStruct* data);
 
 /**
  * @brief Спавн (появление) текущей фигуры на игровом поле.
@@ -262,14 +261,14 @@ void dropFigure(GameStruct_t* data);
  * `corner_y` устанавливается в 0 (начальная высота), а
  * `figureNumeration` и `rotateNumeration` обновляются в соответствии
  * с следующей фигурой. Блоки текущей фигуры копируются из
- * поля `next` структуры `gameInfo`.
+ * поля `next` структуры `game_info`.
  *
- * @param[in] gameInfo Указатель на структуру GameInfo_t, содержащую информацию
+ * @param[in] kGameInfo Указатель на структуру GameInfo_t, содержащую информацию
  * о состоянии игры, включая предстоящую фигуру.
- * @param[in] figure Указатель на структуру Figure_t, представляющую фигуру,
+ * @param[in] figure Указатель на структуру Figure, представляющую фигуру,
  *               которая будет создана.
  */
-void spawnFigure(GameInfo_t* gameInfo, Figure_t* figure);
+void spawnFigure(const GameInfo_t* const kGameInfo, Figures* figure);
 
 /**
  * @brief Генерирует следующую фигуру для игры.
@@ -278,15 +277,15 @@ void spawnFigure(GameInfo_t* gameInfo, Figure_t* figure);
  * ее тип и ориентацию из доступных фигур. Сгенерированные
  * значения присваиваются полям `nextFigureNumeration` и
  * `nextRotateNumeration` структуры `figure`. Затем новая фигура
- * копируется в поле `next` структуры `gameInfo`, чтобы игрок
+ * копируется в поле `next` структуры `game_info`, чтобы игрок
  * мог увидеть, какая фигура появится следующей.
  *
- * @param[in] gameInfo Указатель на структуру GameInfo_t, содержащую информацию
+ * @param[in] game_info Указатель на структуру GameInfo_t, содержащую информацию
  * о состоянии игры, включая предстоящую фигуру.
- * @param[in] figure Указатель на структуру Figure_t, представляющую фигуру,
+ * @param[in] figure Указатель на структуру Figure, представляющую фигуру,
  *               для которой будет сгенерирована следующая.
  */
-void spawnNext(GameInfo_t* gameInfo, Figure_t* figure);
+void spawnNext(GameInfo_t* game_info, Figures* figure);
 
 /**
  * @brief Проверяет возможные столкновения фигуры с игровой областью.
@@ -295,13 +294,13 @@ void spawnNext(GameInfo_t* gameInfo, Figure_t* figure);
  * положение на игровом поле. Она анализирует, можно ли переместить фигуру по
  * заданным координатам (y, x), с учетом границ поля и уже занятых ячеек.
  *
- * @param[in] gameInfo Указатель на структуру GameInfo_t, содержащую информацию
- * об игровом поле, включая текущие занятые ячейки.
- * @param[in] figure Указатель на структуру Figure_t, представляющую текущую
+ * @param[in] kGame_info Указатель на структуру GameInfo_t, содержащую
+ * информацию об игровом поле, включая текущие занятые ячейки.
+ * @param[in] kFigure Указатель на структуру Figure, представляющую текущую
  * фигуру с конкретным поворотом.
- * @param[in] y Смещение по оси Y, на которое нужно проверить перемещение
+ * @param[in] k_Y Смещение по оси Y, на которое нужно проверить перемещение
  * фигуры.
- * @param[in] x Смещение по оси X, на которое нужно проверить перемещение
+ * @param[in] k_X Смещение по оси X, на которое нужно проверить перемещение
  * фигуры.
  *
  * @return Код коллизии:
@@ -313,8 +312,8 @@ void spawnNext(GameInfo_t* gameInfo, Figure_t* figure);
  * - COLLIDE_FIGURE_COLLISION: Фигура сталкивается с другой фигурой при
  * горизонтальном движении.
  */
-int collideCheck(GameInfo_t* gameInfo, Figure_t* figure, const int y,
-                 const int x);
+int collideCheck(const GameInfo_t* const kGame_info,
+                 const Figures* const kFigure, const int k_Y, const int k_X);
 
 /**
  * @brief Рассчитывает и удаляет заполненные линии на игровом поле.
@@ -325,10 +324,10 @@ int collideCheck(GameInfo_t* gameInfo, Figure_t* figure, const int y,
  * заполнить пустое место. После удаления линий обновляется счет и скорость игры
  * в зависимости от количества удаленных линий.
  *
- * @param[in] gameInfo Указатель на структуру GameInfo_t, содержащую информацию
+ * @param[in] game_info Указатель на структуру GameInfo_t, содержащую информацию
  * о состоянии игры, включая игровое поле, счет, скорость и рекорд.
  */
-void calculateLines(GameInfo_t* gameInfo);
+void calculateLines(GameInfo_t* game_info);
 
 /**
  * @brief Сохраняет максимальный счёт в файл.
@@ -337,9 +336,9 @@ void calculateLines(GameInfo_t* gameInfo);
  * и записывает в него текущий максимальный счёт. Если файл не удалось
  * открыть, счет не сохраняется.
  *
- * @param[in] highScore максимальный счёт, который необходимо сохранить.
+ * @param[in] kHigh_score максимальный счёт, который необходимо сохранить.
  */
-void saveHighScore(const int highScore);
+void saveHighScore(const int kHigh_score);
 
 /**
  * @brief Загружает максимальный счет из файла.
@@ -360,17 +359,18 @@ void loadHighScore(int* high_score);
  * положение на игровом поле. Она анализирует, можно ли переместить фигуру по
  * заданным координатам (y, x), с учетом границ поля и уже занятых ячеек.
  *
- * @param[in] gameInfo Указатель на структуру GameInfo_t, содержащую информацию
+ * @param[in] kGame_info Указатель на структуру GameInfo_t, содержащую
+ информацию
  * об игровом поле, включая текущие занятые ячейки.
- * @param[in] figure Указатель на структуру Figure_t, представляющую текущую
+ * @param[in] figure Указатель на структуру Figure, представляющую текущую
  * фигуру с конкретным поворотом.
- * @param[in] direction Сигнал движения.
+ * @param[in] kDirection Сигнал движения.
 
  * @return Код коллизии:
  * - COLLIDE_CAN_MOVE: Фигура может быть перемещена.
  */
-int collideOnAction(GameInfo_t* gameInfo, Figure_t* figure,
-                    const int direction);
+int collideOnAction(const GameInfo_t* const kGame_info, Figures* figure,
+                    const int kDirection);
 
 /**
  * @brief Обрабатывает столкновение и перемещение фигуры.
@@ -381,10 +381,10 @@ int collideOnAction(GameInfo_t* gameInfo, Figure_t* figure,
  *
  * @param[in] data Указатель на структуру данных, содержащую информацию
  * о текущем состоянии игры и игрового поля.
- * @param[in] direction Направление, в котором будет выполнено
+ * @param[in] kDirection Направление, в котором будет выполнено
  * движение фигуры.
  */
-void collideAndMove(GameStruct_t* data, const int direction);
+void collideAndMove(GameStruct* data, const int kDirection);
 
 /**
  * @brief Обрабатывает состояние игры "Играть".
@@ -397,7 +397,7 @@ void collideAndMove(GameStruct_t* data, const int direction);
  * @param[in] data Указатель на структуру данных, содержащую информацию
  * о текущем состоянии игры и игрового поля.
  */
-void onPlayingState(GameStruct_t* data);
+void onPlayingState(GameStruct* data);
 
 /**
  * @brief Обрабатывает состояние "Игра завершена".
@@ -409,7 +409,7 @@ void onPlayingState(GameStruct_t* data);
  * @param[in] data Указатель на структуру данных, содержащую информацию
  * о текущем состоянии игры и игрового поля.
  */
-void onGameOverState(GameStruct_t* data);
+void onGameOverState(GameStruct* data);
 
 /**
  * @brief Обрабатывает состояние "Выход".
@@ -420,7 +420,7 @@ void onGameOverState(GameStruct_t* data);
  * @param[in] data Указатель на структуру данных, содержащую информацию
  * о текущем состоянии игры и игрового поля.
  */
-void onExitState(GameStruct_t* data);
+void onExitState(GameStruct* data);
 
 /**
  * @brief Получает указатель на текущее состояние игры.
@@ -449,7 +449,7 @@ void handleAction(UserAction_t action);
  * @param[in] data Указатель на внутреннюю структуру данных для хранения
  * информации приложения
  */
-void updateGameData(GameStruct_t* data);
+void updateGameData(GameStruct* data);
 
 /**
  * @brief Выполняет инициализацию статических областей памяти для переменной,
@@ -457,10 +457,10 @@ void updateGameData(GameStruct_t* data);
  * игрового поля и  поля "следующей фигуры"
  *
  * @param[in] out Указатель на структуру данных, отправляемую в представление
- * @param[in] data Указатель на внутреннюю структуру данных, используемую для
+ * @param[in] kData Указатель на внутреннюю структуру данных, используемую для
  * управления приложением
  */
-void updateGameField(GameInfo_t* out, const GameStruct_t* data);
+void updateGameField(GameInfo_t* out, const GameStruct* const kData);
 
 /**
  * @brief Копирование игрового поля бэкенда в поле представления с закреплением
@@ -468,21 +468,22 @@ void updateGameField(GameInfo_t* out, const GameStruct_t* data);
  *
  * @param[in] outField Указатель на структуру данных, отправляемую в
  * представление
- * @param[in] gameField указатель на игровое поле бэкенда
- * @param[in] figure Указатель на структуру фигуры, которая будет активна на
+ * @param[in] kGameField указатель на игровое поле бэкенда
+ * @param[in] kFigure Указатель на структуру фигуры, которая будет активна на
  * поле
  */
-void updateField(int** outField, const int** gameField, const Figure_t* figure);
+void updateField(int** outField, const int** const kGameField,
+                 const Figures* const kFigure);
 
 /**
  * @brief Копирование поля "следующей фигуры" бэкенда в поле представления
  *
  * @param[in] outNext Указатель на структуру данных, отправляемую в
  * представление
- * @param[in] gameNext указатель на поле "следующей фигуры" бэкенда
+ * @param[in] kGameNext указатель на поле "следующей фигуры" бэкенда
  */
 
-void updateNextField(int** outNext, int** gameNext);
+void updateNextField(int** outNext, const int** const kGameNext);
 
 /**
  * @brief Обрабатывает освобождение ресурсов
@@ -492,9 +493,9 @@ void updateNextField(int** outNext, int** gameNext);
  * управления приложением
  */
 
-void handleResourceCleanup(GameInfo_t* out, GameStruct_t* data);
+void handleResourceCleanup(GameInfo_t* out, GameStruct* data);
 #ifdef DEB
-GameStruct_t* getGameStruct();
+GameStruct* getGameStruct();
 #endif
 
 #endif
