@@ -23,6 +23,7 @@ FRONT_DIR = gui
 TEST_DIR = tests
 BUILD_DIR = build
 TEST_BUILD_DIR = test_build
+BINARIES = binaries
 
 # Объектные файлы
 BACK_OBJ = $(BACK_SRC:.c=.o)
@@ -80,14 +81,12 @@ $(EXECUTABLE): $(BACK_OBJ) $(FRONT_OBJ) $(MAIN_OBJ)
 .PHONY: all install uninstall clean dvi test gcov_report clang
 .DEFAULT_GOAL := all
 
-
-all: install
-	cd ~/.tetris && ./tetris
+all: $(EXECUTABLE)
+	cd $(BINARIES) && ./tetris
 
 install: $(EXECUTABLE)
-	@mkdir -p ~/.tetris
-	mv $(EXECUTABLE) ~/.tetris/
-	@printf "\033[0;33m Game installed in ~/.tetris/ \e[m \n"
+	@mkdir -p $(DESTDIR)
+	cp $(EXECUTABLE) $(DESTDIR)/
 
 uninstall:
 	rm -rf ~/.tetris
